@@ -9,12 +9,24 @@ npm install
 npm run dev
 ```
 
+## Sitemap (GEO)
+
+`npm run build` / `deploy` runs `prebuild` → `scripts/generate-sitemap.mjs`, which writes `public/sitemap.xml` from the catalog API plus static routes. Vite copies it into `dist/`, so Cloudflare serves a real XML file (not the SPA shell).
+
+- Default API: `https://api.caracardline.com` (override with `SITEMAP_API_URL` or `VITE_API_URL`)
+- Manual: `npm run sitemap`
+- Offline/static-only fallback: `SITEMAP_ALLOW_EMPTY=1 npm run sitemap`
+
+`public/robots.txt` includes `Sitemap: https://caracardline.com/sitemap.xml`.
+
+AI crawler 403s are a **Cloudflare dashboard** fix — see [docs/cloudflare-ai-bots.md](docs/cloudflare-ai-bots.md).
+
 ## Cloudflare Pages
 
 - **Root directory:** `/` (this repo root)
 - **Build command:** `npm run build`
 - **Output:** `dist`
-- Set **`VITE_API_URL`** to your Worker origin (no trailing slash).
+- Set **`VITE_API_URL`** to your Worker origin (no trailing slash). Ensure the same origin (or `SITEMAP_API_URL`) is reachable at build time so the sitemap can paginate `/api/catalog`.
 
 If you use **`SKIP_DEPENDENCY_INSTALL=1`**, use build command **`npm run build:cf`**.
 
