@@ -2,11 +2,30 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "caracardline-web",
   "compatibility_date": "2026-04-09",
+  "main": "./worker/index.ts",
   "observability": {
     "enabled": true
   },
+  "vars": {
+    "STORE_API_ORIGIN": "https://api.caracardline.com"
+  },
   "assets": {
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/",
+      "/about",
+      "/services",
+      "/card-repair",
+      "/disclaimer",
+      "/shipping",
+      "/refund",
+      "/catalog",
+      "/catalog/*",
+      "/item/*",
+      "/.well-known/ard.json",
+      "/.well-known/ai-catalog.json"
+    ]
   },
   "compatibility_flags": [
     "nodejs_compat"

@@ -19,7 +19,18 @@ npm run dev
 
 `public/robots.txt` includes `Sitemap: https://caracardline.com/sitemap.xml`.
 
+`public/llms.txt` is a Markdown site summary for AI agents (Lighthouse Agentic Browsing). Vite copies it into `dist/` like other static assets.
+
+There is no ARD / MCP agent catalog. The worker returns **404** for `/.well-known/ard.json` and `/.well-known/ai-catalog.json` so SPA `not_found_handling` does not serve `index.html` for those URLs.
+
 AI crawler 403s are a **Cloudflare dashboard** fix — see [docs/cloudflare-ai-bots.md](docs/cloudflare-ai-bots.md).
+
+## Edge SEO (GEO P1)
+
+`worker/index.ts` runs first on key HTML routes (`/`, `/about`, `/card-repair`, `/catalog*`, `/item/*`, policies) plus the well-known agent-catalog paths above. It fetches the SPA `index.html` from assets, then injects per-route `<title>` / meta / JSON-LD and a hidden `#edge-seo` prerender block (so users do not flash unstyled text before React mounts; crawlers still read it in the HTML).
+
+- API origin: Wrangler var `STORE_API_ORIGIN` (default `https://api.caracardline.com`)
+- Static files (`/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/assets/*`) are not rewritten
 
 ## Cloudflare Pages
 

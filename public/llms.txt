@@ -1,0 +1,23 @@
+# 卡拉卡LINE (Cara Cardline)
+
+> Hong Kong PTCG specialty store: Pokémon TCG products, professional card repair, and PSA grading submission / consignment.
+
+## Main pages
+
+- [Home](https://caracardline.com/): store overview and featured products
+- [Catalog](https://caracardline.com/catalog): all products for sale
+- [Booster boxes](https://caracardline.com/catalog/booster_box): sealed PTCG boxes
+- [Singles / cards](https://caracardline.com/catalog/card): individual cards
+- [Accessories](https://caracardline.com/catalog/accessory): sleeves, binders, and related goods
+- [Card pool](https://caracardline.com/catalog/card_pool): card pool listings
+- [About](https://caracardline.com/about): store background
+- [Other services](https://caracardline.com/services): service overview
+- [Card repair](https://caracardline.com/card-repair): professional card repair
+- [Shipping policy](https://caracardline.com/shipping): delivery details
+- [Refund policy](https://caracardline.com/refund): returns and refunds
+- [Disclaimer](https://caracardline.com/disclaimer): legal notice
+- [Sitemap](https://caracardline.com/sitemap.xml): full URL list for crawlers
+
+## Optional
+
+- [Robots](https://caracardline.com/robots.txt): crawl rules
