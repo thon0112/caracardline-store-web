@@ -10,14 +10,30 @@ const SHIPPING_POLICY_URL = `${SITE_ORIGIN}/shipping`;
  * Aligned with /shipping: SF Express, 1–3 business-day handling, freight collect (到付).
  * `maxValue` reflects typical local SF Express rates paid on delivery.
  *
- * Emit this object once per page `@graph`. Offers should link via
- * {@link offerShippingDetailsRef} so shared `@id` nodes do not merge duplicate
- * `shippingRate` / `deliveryTime` (Search Console Merchant listings issue).
+ * Nest {@link buildOfferShippingDetailsForOffer} under each Offer (no `@id`) so
+ * Merchant listings see `shippingDetails` directly. A separate graph node from
+ * {@link buildOfferShippingDetails} may keep `@id` for Organization linking —
+ * do not put the same `@id` on Offer-nested copies or Google merges them into
+ * duplicate `shippingRate` / `deliveryTime`.
  */
 export function buildOfferShippingDetails(): JsonLd {
   return {
     "@type": "OfferShippingDetails",
     "@id": OFFER_SHIPPING_DETAILS_ID,
+    ...offerShippingDetailsFields(),
+  };
+}
+
+/** Full shipping details for Offer.shippingDetails (no `@id`, avoids graph merge). */
+export function buildOfferShippingDetailsForOffer(): JsonLd {
+  return {
+    "@type": "OfferShippingDetails",
+    ...offerShippingDetailsFields(),
+  };
+}
+
+function offerShippingDetailsFields(): JsonLd {
+  return {
     url: SHIPPING_POLICY_URL,
     shippingDestination: {
       "@type": "DefinedRegion",
@@ -46,7 +62,7 @@ export function buildOfferShippingDetails(): JsonLd {
   };
 }
 
-/** `@id` pointer for Offer.shippingDetails — pair with one full graph node. */
+/** `@id` pointer — only for non-Offer references to the graph policy node. */
 export function offerShippingDetailsRef(): JsonLd {
   return { "@id": OFFER_SHIPPING_DETAILS_ID };
 }

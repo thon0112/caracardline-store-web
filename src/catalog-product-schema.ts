@@ -10,7 +10,7 @@ import {
 } from "./locale/zh-Hant.js";
 import { BRAND_NAME, SITE_ORIGIN, type JsonLd } from "./site-seo.js";
 import { merchantReturnPolicyRef } from "./merchant-return-policy.js";
-import { offerShippingDetailsRef } from "./offer-shipping-details.js";
+import { buildOfferShippingDetailsForOffer } from "./offer-shipping-details.js";
 import {
   looksLikeProductDescriptionHtml,
   plainTextFromProductDescription,
@@ -144,7 +144,9 @@ export function buildProductOfferJsonLd(
           url: SITE_ORIGIN,
         },
     hasMerchantReturnPolicy: merchantReturnPolicyRef(),
-    shippingDetails: offerShippingDetailsRef(),
+    // Nest shipping (no `@id`) so Merchant listings see shippingDetails;
+    // bare `{ "@id" }` refs are often reported as missing for this property.
+    shippingDetails: buildOfferShippingDetailsForOffer(),
   };
 }
 

@@ -1,5 +1,6 @@
 import type { CatalogListItem } from "./api.js";
 import { displayTitle, storefrontListingCategory } from "./catalog-helpers.js";
+import { edgeSeoAlreadyPresent } from "./edge-seo-present.js";
 import { displayProductType, zhHant } from "./locale/zh-Hant.js";
 import { SITE_ORIGIN, type JsonLd } from "./site-seo.js";
 import {
@@ -70,6 +71,10 @@ export function ProductJsonLd({
   data: CatalogListItem;
   catalogListHref: string;
 }) {
+  // Edge Worker already emitted Product JSON-LD; a second script duplicates
+  // brand / shippingDetails when Google merges shared `@id` nodes.
+  if (edgeSeoAlreadyPresent()) return null;
+
   const jsonLd = buildProductJsonLd(data, catalogListHref);
 
   return (

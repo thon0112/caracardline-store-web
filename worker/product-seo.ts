@@ -3,9 +3,9 @@ import { stripTags } from "./escape.js";
 import {
   buildMerchantReturnPolicy,
   buildOfferShippingDetails,
+  buildOfferShippingDetailsForOffer,
   organizationId,
   returnPolicyRef,
-  shippingDetailsRef,
   type JsonLd,
 } from "./jsonld.js";
 import { BRAND_NAME, SITE_ORIGIN } from "./site.js";
@@ -145,7 +145,7 @@ export function buildProductJsonLd(item: CatalogListItem): JsonLd {
     itemCondition: itemCondition(item.productType, item.condition),
     seller: { "@id": organizationId() },
     hasMerchantReturnPolicy: returnPolicyRef(),
-    shippingDetails: shippingDetailsRef(),
+    shippingDetails: buildOfferShippingDetailsForOffer(),
   };
 
   const product: JsonLd = {
@@ -203,6 +203,10 @@ export function buildCompactProductJsonLd(item: CatalogListItem): JsonLd {
     "@id": `${url}#product`,
     name: displayTitle(item),
     url,
+    sku: item.productId.trim(),
+    mpn: productMpn(item),
+    description: productDescription(item),
+    brand: { "@type": "Brand", name: productBrand(item) },
     image: images[0],
     offers: {
       "@type": "Offer",
@@ -212,7 +216,13 @@ export function buildCompactProductJsonLd(item: CatalogListItem): JsonLd {
       availability: item.soldOut
         ? "https://schema.org/OutOfStock"
         : "https://schema.org/InStock",
+      itemCondition: itemCondition(item.productType, item.condition),
       seller: { "@id": organizationId() },
+      // Required for Merchant listings when this Product is treated as an offer
+      // (e.g. homepage ItemList). Return policy uses `@id` (supported); shipping
+      // is nested so Merchant listings do not report missing shippingDetails.
+      hasMerchantReturnPolicy: returnPolicyRef(),
+      shippingDetails: buildOfferShippingDetailsForOffer(),
     },
   };
 }

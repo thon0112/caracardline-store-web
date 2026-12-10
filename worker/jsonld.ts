@@ -32,10 +32,8 @@ export function buildMerchantReturnPolicy(): JsonLd {
   };
 }
 
-export function buildOfferShippingDetails(): JsonLd {
+function offerShippingDetailsFields(): JsonLd {
   return {
-    "@type": "OfferShippingDetails",
-    "@id": SHIPPING_ID,
     url: `${SITE_ORIGIN}/shipping`,
     shippingDestination: {
       "@type": "DefinedRegion",
@@ -61,6 +59,23 @@ export function buildOfferShippingDetails(): JsonLd {
         unitCode: "DAY",
       },
     },
+  };
+}
+
+/** Graph policy node with `@id` (for Organization / cross-refs). */
+export function buildOfferShippingDetails(): JsonLd {
+  return {
+    "@type": "OfferShippingDetails",
+    "@id": SHIPPING_ID,
+    ...offerShippingDetailsFields(),
+  };
+}
+
+/** Nested under Offer.shippingDetails — no `@id` (avoids Merchant duplicate merge). */
+export function buildOfferShippingDetailsForOffer(): JsonLd {
+  return {
+    "@type": "OfferShippingDetails",
+    ...offerShippingDetailsFields(),
   };
 }
 
@@ -206,7 +221,7 @@ export function buildCardRepairJsonLd(): JsonLd {
           },
           availability: "https://schema.org/InStock",
           hasMerchantReturnPolicy: { "@id": RETURN_ID },
-          shippingDetails: { "@id": SHIPPING_ID },
+          shippingDetails: buildOfferShippingDetailsForOffer(),
         },
         availableChannel: {
           "@type": "ServiceChannel",

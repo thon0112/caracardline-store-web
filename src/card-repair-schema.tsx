@@ -1,4 +1,5 @@
 import { WHATSAPP_CHAT_URL } from "./components/WhatsAppFloat.js";
+import { edgeSeoAlreadyPresent } from "./edge-seo-present.js";
 import { zhHant } from "./locale/zh-Hant.js";
 import { BRAND_NAME, SITE_ORIGIN, type JsonLd } from "./site-seo.js";
 import {
@@ -7,7 +8,7 @@ import {
 } from "./merchant-return-policy.js";
 import {
   buildOfferShippingDetails,
-  offerShippingDetailsRef,
+  buildOfferShippingDetailsForOffer,
 } from "./offer-shipping-details.js";
 
 const CARD_REPAIR_PATH = "/card-repair";
@@ -117,7 +118,7 @@ export function buildCardRepairJsonLd(
       },
       availability: "https://schema.org/InStock",
       hasMerchantReturnPolicy: merchantReturnPolicyRef(),
-      shippingDetails: offerShippingDetailsRef(),
+      shippingDetails: buildOfferShippingDetailsForOffer(),
     },
     availableChannel: {
       "@type": "ServiceChannel",
@@ -167,6 +168,8 @@ export function CardRepairJsonLd({
 }: {
   gallery: CardRepairGalleryItem[];
 }) {
+  if (edgeSeoAlreadyPresent()) return null;
+
   const jsonLd = buildCardRepairJsonLd(gallery);
 
   return (

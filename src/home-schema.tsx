@@ -2,6 +2,7 @@ import type { CatalogListItem } from "./api.js";
 import { zhHant } from "./locale/zh-Hant.js";
 import { WHATSAPP_CHAT_URL } from "./components/WhatsAppFloat.js";
 import { buildCatalogProductJsonLd } from "./catalog-product-schema.js";
+import { edgeSeoAlreadyPresent } from "./edge-seo-present.js";
 import {
   BRAND_NAME,
   DEFAULT_OG_IMAGE,
@@ -142,6 +143,10 @@ export function buildHomeJsonLd(items: CatalogListItem[]): JsonLd {
 }
 
 export function HomeJsonLd({ items }: { items: CatalogListItem[] }) {
+  // Edge Worker already emitted home JSON-LD; skip client copy to avoid
+  // duplicate OfferShippingDetails / Product fields after JS rendering.
+  if (edgeSeoAlreadyPresent()) return null;
+
   const jsonLd = buildHomeJsonLd(items);
 
   return (
