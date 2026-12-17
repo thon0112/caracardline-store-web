@@ -108,10 +108,16 @@ export type CartResponse = {
 export async function readApiErrorMessage(res: Response): Promise<string> {
   try {
     const j: unknown = await res.json();
-    if (j && typeof j === "object" && "error" in j) {
-      const err = (j as { error: unknown }).error;
-      if (typeof err === "string") return err;
-      if (err && typeof err === "object") return JSON.stringify(err);
+    if (j && typeof j === "object") {
+      if ("error" in j) {
+        const err = (j as { error: unknown }).error;
+        if (typeof err === "string") return err;
+        if (err && typeof err === "object") return JSON.stringify(err);
+      }
+      if ("message" in j) {
+        const msg = (j as { message: unknown }).message;
+        if (typeof msg === "string" && msg.trim()) return msg;
+      }
     }
   } catch {
     /* ignore */
@@ -542,4 +548,108 @@ export async function claimCart(cartId: string): Promise<{ cartId: string }> {
   });
   await throwIfNotOk(res);
   return res.json() as Promise<{ cartId: string }>;
+}
+
+/** Guest grading lookup (`sf_grading_session` cookie). */
+export type GradingSessionUser = {
+  name: string;
+};
+
+export type GradingPublicCard = {
+  id: number;
+  description: string | null;
+  status: string;
+  grade: string | null;
+  certNumber: string | null;
+  sortOrder: number;
+};
+
+export type GradingPublicSubmission = {
+  id: number;
+  createdAt: string;
+  paymentStatus: string;
+  expectedCardCount: number | null;
+  cardCount: number;
+  /** Per-card basic grading fee (HKD); from submission or batch initial cost. */
+  gradingCost: number | null;
+  /** True when every card has a non-null price. */
+  pricingComplete: boolean;
+  /** Sum of card prices (HKD) when pricingComplete; otherwise null. */
+  amountDue: number | null;
+  /** Last 4 digits of registered phone — use as FPS/PayMe remark. */
+  paymentMemoLast4: string | null;
+  orderLabel: string | null;
+  batchStatus: string | null;
+  cards?: GradingPublicCard[];
+};
+
+export async function fetchGradingMe(): Promise<GradingSessionUser | null> {
+  const url = apiPath("/api/grading/me");
+  logApi("GET", url);
+  const res = await fetchApi(url);
+  await throwIfNotOk(res);
+  const data = (await res.json()) as { user: GradingSessionUser | null };
+  return data.user ?? null;
+}
+
+export async function loginGradingSession(body: {
+  phone: string;
+  password: string;
+}): Promise<GradingSessionUser> {
+  const url = apiPath("/api/grading/login");
+  logApi("POST", url);
+  const res = await fetchApi(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  await throwIfNotOk(res);
+  return res.json() as Promise<GradingSessionUser>;
+}
+
+export async function logoutGradingSession(): Promise<void> {
+  const url = apiPath("/api/grading/logout");
+  logApi("POST", url);
+  const res = await fetchApi(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: "{}",
+  });
+  await throwIfNotOk(res);
+}
+
+export async function fetchGradingSubmissions(): Promise<{
+  submissions: GradingPublicSubmission[];
+}> {
+  const url = apiPath("/api/grading/submissions");
+  logApi("GET", url);
+  const res = await fetchApi(url);
+  await throwIfNotOk(res);
+  return res.json() as Promise<{ submissions: GradingPublicSubmission[] }>;
+}
+
+export async function fetchGradingSubmission(
+  id: number,
+): Promise<{ submission: GradingPublicSubmission }> {
+  const url = apiPath(`/api/grading/submissions/${encodeURIComponent(String(id))}`);
+  logApi("GET", url);
+  const res = await fetchApi(url);
+  await throwIfNotOk(res);
+  return res.json() as Promise<{ submission: GradingPublicSubmission }>;
+}
+
+export async function submitGradingPaymentSubmitted(
+  id: number,
+): Promise<{ submission: GradingPublicSubmission }> {
+  const url = apiPath(
+    `/api/grading/submissions/${encodeURIComponent(String(id))}/payment-submitted`,
+  );
+  logApi("POST", url);
+  const res = await fetchApi(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: "{}",
+  });
+  await throwIfNotOk(res);
+  return res.json() as Promise<{ submission: GradingPublicSubmission }>;
 }

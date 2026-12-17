@@ -7,7 +7,8 @@ export type PageLoadingSkeletonVariant =
   | "product"
   | "order"
   | "cart"
-  | "checkout";
+  | "checkout"
+  | "gradingStatus";
 
 function SkeletonLine({ className }: { className?: string }) {
   return (
@@ -201,6 +202,81 @@ function CartSkeleton() {
   );
 }
 
+/** Mirrors `/grading-status` login: banner+intro side-by-side, then lookup form. */
+function GradingStatusSkeleton() {
+  return (
+    <div aria-hidden>
+      <header className="mb-8">
+        <div className="grid items-start gap-5 md:grid-cols-[minmax(0,60%)_minmax(0,1fr)] md:gap-8">
+          <div className="aspect-[21/9] w-full animate-pulse rounded-lg border border-[var(--border)] bg-[var(--media-bg)]" />
+          <div className="flex max-w-[36rem] flex-col gap-4">
+            <div>
+              <SkeletonLine className="mb-2 h-4 w-full" />
+              <SkeletonLine className="mb-2 h-4 w-[92%]" />
+              <SkeletonLine className="h-4 w-[78%]" />
+            </div>
+            <div className="border-t border-[var(--border)] pt-4">
+              <span className="inline-flex h-9 w-[8.5rem] animate-pulse rounded-lg bg-[#25d366]/70" />
+              <SkeletonLine className="mt-2 h-3 w-40" />
+            </div>
+          </div>
+        </div>
+      </header>
+      <section className="max-w-[28rem] border-t border-[var(--border)] pt-6">
+        <SkeletonLine className="mb-2 h-[2rem] w-[min(100%,16rem)] md:h-[2.35rem]" />
+        <SkeletonLine className="mb-2 h-4 w-full" />
+        <SkeletonLine className="mb-5 h-4 w-[88%]" />
+        <div className="grid gap-4">
+          <div>
+            <SkeletonLine className="mb-[0.35rem] h-4 w-20" />
+            <span className="block h-10 w-full animate-pulse rounded-lg border border-[var(--border)] bg-[var(--card)]" />
+          </div>
+          <div>
+            <SkeletonLine className="mb-[0.35rem] h-4 w-14" />
+            <span className="block h-10 w-full animate-pulse rounded-lg border border-[var(--border)] bg-[var(--card)]" />
+          </div>
+          <span className="mt-2 block h-10 w-full animate-pulse rounded-lg border border-[var(--accent)] bg-transparent" />
+        </div>
+      </section>
+    </div>
+  );
+}
+
+/** Mirrors logged-in submission cards while the list loads. */
+export function GradingSubmissionsSkeleton({ count = 3 }: { count?: number }) {
+  return (
+    <ul className="m-0 list-none space-y-4 p-0" aria-hidden>
+      {Array.from({ length: count }, (_, i) => (
+        <li
+          key={i}
+          className="rounded-lg border border-[var(--border)] bg-[var(--bg)] px-4 py-3"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <SkeletonLine className="h-5 w-[min(100%,16rem)] md:h-6" />
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                <div className="flex items-center gap-1.5">
+                  <SkeletonLine className="h-3 w-14" />
+                  <span className="inline-flex h-5 w-[5.5rem] animate-pulse rounded-md border border-[var(--border)] bg-[var(--media-bg)]" />
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <SkeletonLine className="h-3 w-14" />
+                  <span className="inline-flex h-5 w-16 animate-pulse rounded-md border border-[var(--border)] bg-[var(--media-bg)]" />
+                </div>
+              </div>
+              <SkeletonLine className="mt-2 h-4 w-36" />
+            </div>
+            <div className="flex shrink-0 flex-col items-end gap-1">
+              <SkeletonLine className="h-3 w-8" />
+              <SkeletonLine className="h-7 w-10" />
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function PageLoadingSkeleton({
   variant,
   className,
@@ -222,6 +298,7 @@ export function PageLoadingSkeleton({
       {variant === "order" && <OrderSkeleton />}
       {variant === "cart" && <CartSkeleton />}
       {variant === "checkout" && <CheckoutSkeleton />}
+      {variant === "gradingStatus" && <GradingStatusSkeleton />}
     </div>
   );
 }

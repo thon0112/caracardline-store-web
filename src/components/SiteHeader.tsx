@@ -291,6 +291,15 @@ export function SiteHeader() {
                     {zhHant.navTrackOrder}
                   </Link>
                 </li>
+                <li className="m-0 p-0">
+                  <Link
+                    href="/grading-status"
+                    className="flex whitespace-nowrap px-4 py-[0.55rem] text-[0.9375rem] font-semibold leading-snug text-[var(--muted)] no-underline hover:bg-[rgba(245,241,233,0.07)] hover:text-[var(--accent)]"
+                    onClick={dismissServicesSubmenu}
+                  >
+                    {zhHant.navGradingStatus}
+                  </Link>
+                </li>
               </ul>
             </div>
           </div>
@@ -486,6 +495,15 @@ export function SiteHeader() {
                   onClick={closeMenu}
                 >
                   {zhHant.navTrackOrder}
+                </Link>
+              </li>
+              <li className="m-0 p-0">
+                <Link
+                  href="/grading-status"
+                  className="flex cursor-pointer items-center rounded-md py-[0.55rem] pl-[2.55rem] pr-[0.85rem] text-[0.9375rem] font-semibold leading-snug text-[var(--muted)] no-underline hover:bg-[rgba(245,241,233,0.07)] hover:text-[var(--accent)]"
+                  onClick={closeMenu}
+                >
+                  {zhHant.navGradingStatus}
                 </Link>
               </li>
             </ul>

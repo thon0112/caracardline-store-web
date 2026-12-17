@@ -86,6 +86,11 @@ export const PAGE_META = {
     canonicalPath: "/track",
     noindex: true,
   },
+  gradingStatus: {
+    title: formatPageTitle(zhHant.gradingStatusTitle),
+    canonicalPath: "/grading-status",
+    noindex: true,
+  },
   order: {
     title: formatPageTitle(zhHant.orderTitle),
     canonicalPath: "/order",

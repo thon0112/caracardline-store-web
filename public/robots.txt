@@ -9,5 +9,6 @@ Disallow: /checkout
 Disallow: /account
 Disallow: /order/
 Disallow: /track
+Disallow: /grading-status
 
 Sitemap: https://caracardline.com/sitemap.xml

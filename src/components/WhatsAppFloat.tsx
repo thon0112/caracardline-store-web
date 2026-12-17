@@ -15,6 +15,15 @@ export function buildAskForPriceWhatsAppUrl(
   return `${WHATSAPP_CHAT_URL}?text=${text}`;
 }
 
+/** Prefills a PSA grading / progress inquiry. */
+export function buildGradingInquiryWhatsAppUrl(): string {
+  const pageUrl = `${SITE_ORIGIN}/grading-status`;
+  const text = encodeURIComponent(
+    `你好，想查詢 PSA代鑑。\n${pageUrl}`,
+  );
+  return `${WHATSAPP_CHAT_URL}?text=${text}`;
+}
+
 function IconWhatsApp() {
   return (
     <svg

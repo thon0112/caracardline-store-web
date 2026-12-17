@@ -15,6 +15,7 @@ import { CartPage } from "./pages/CartPage.js";
 import { CheckoutPage } from "./pages/CheckoutPage.js";
 import { OrderPage } from "./pages/OrderPage.js";
 import { TrackOrderPage } from "./pages/TrackOrderPage.js";
+import { GradingStatusPage } from "./pages/GradingStatusPage.js";
 import { AccountPage } from "./pages/AccountPage.js";
 import { AboutPage } from "./pages/AboutPage.js";
 import { DisclaimerPage } from "./pages/DisclaimerPage.js";
@@ -67,6 +68,7 @@ function AppShell() {
           <Route path="/checkout" component={CheckoutPage} />
           <Route path="/account" component={AccountPage} />
           <Route path="/track" component={TrackOrderPage} />
+          <Route path="/grading-status" component={GradingStatusPage} />
           <Route path="/order/:orderId" component={OrderPage} />
           <Route path="/item/:slug" component={ProductPage} />
           <Route path="/about" component={AboutPage} />
