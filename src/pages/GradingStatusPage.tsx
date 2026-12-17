@@ -442,6 +442,7 @@ function SubmissionCard({
   onUpdated: (next: GradingPublicSubmission) => void;
 }) {
   const [payOpen, setPayOpen] = useState(false);
+
   const batchReadyForResults =
     s.batchStatus !== "draft" &&
     s.batchStatus !== "submitted" &&
