@@ -514,7 +514,7 @@ export const zhHant = {
     "「轉數快」轉入以下帳戶，並在備註填寫電話尾四位以便對帳。",
   gradingStatusPaymeInstructions:
     "請使用 Payme 掃描下方二維碼或輸入付款代碼完成轉帳，並在備註填寫電話尾四位。",
-  gradingStatusPaymentMemoLabel: "轉帳備註請填電話尾四位：",
+  gradingStatusPaymentMemoLabel: "備註請填寫：",
   gradingStatusPaymentMemoCopyAria: "複製電話尾四位",
   gradingStatusPayToReveal: "付款解鎖評分結果",
   gradingStatusViewPayment: "查看付款指示",
@@ -569,7 +569,7 @@ export const zhHant = {
   paymeQrAlt: "Payme 付款二維碼",
   paymeInstructions: "請使用 Payme 掃描下方二維碼或輸入付款代碼完成轉帳。",
   paymeCodeLabel: "Payme 連結:",
-  fpsPayExact: "請轉帳剛好",
+  fpsPayExact: "",
   fpsMemoHint: "轉帳備註請填：",
   orderMarkTransferred: "我已完成轉帳",
   orderPaymentSubmitting: "送出中…",

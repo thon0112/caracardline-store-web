@@ -249,12 +249,12 @@ export function GradingSubmissionsSkeleton({ count = 3 }: { count?: number }) {
       {Array.from({ length: count }, (_, i) => (
         <li
           key={i}
-          className="rounded-lg border border-[var(--border)] bg-[var(--bg)] px-4 py-3"
+          className="rounded-lg border border-[var(--border)] bg-[var(--card)] px-4 py-3"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
               <SkeletonLine className="h-5 w-[min(100%,16rem)] md:h-6" />
-              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <div className="mt-2 flex flex-col gap-1.5">
                 <div className="flex items-center gap-1.5">
                   <SkeletonLine className="h-3 w-14" />
                   <span className="inline-flex h-5 w-[5.5rem] animate-pulse rounded-md border border-[var(--border)] bg-[var(--media-bg)]" />

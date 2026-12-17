@@ -292,10 +292,10 @@ function GradingFeePaymentDialog({
         className="absolute inset-0 bg-[color-mix(in_srgb,var(--fg)_42%,transparent)] backdrop-blur-[2px]"
       />
       <div
-        className="relative w-full max-w-[38rem] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)] p-3.5 shadow-[0_24px_48px_rgba(28,24,21,0.22)] sm:p-4"
+        className="relative flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[38rem] flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)] p-3.5 shadow-[0_24px_48px_rgba(28,24,21,0.22)] sm:max-h-[calc(100dvh-3rem)] sm:p-4"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mb-2.5 flex items-center justify-between gap-3">
+        <div className="mb-2 flex shrink-0 items-center justify-between gap-3">
           <h2
             id={titleId}
             className="m-0 text-base font-semibold text-[var(--fg)] sm:text-lg"
@@ -314,7 +314,7 @@ function GradingFeePaymentDialog({
           </button>
         </div>
 
-        <div className="mb-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <div className="mb-2.5 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5">
           <span className="text-xs font-semibold text-[var(--muted)]">
             {zhHant.orderPaymentMethodTitle}
           </span>
@@ -340,17 +340,19 @@ function GradingFeePaymentDialog({
           </label>
         </div>
 
-        <div className="grid grid-cols-[10.5rem_minmax(0,1fr)] items-start gap-3 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-4">
-          <img
-            src={paymentMethod === "fps" ? fpsQrSrc : paymeQrSrc}
-            alt={
-              paymentMethod === "fps" ? zhHant.fpsQrAlt : zhHant.paymeQrAlt
-            }
-            className="block h-auto w-full rounded-md border border-[var(--border)]"
-            decoding="async"
-          />
-          <div className="min-w-0">
-            <p className="m-0 text-[0.8125rem] leading-snug text-[var(--muted)]">
+        <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] items-stretch gap-3 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-4">
+          <div className="flex min-h-0 min-w-0 items-center justify-center">
+            <img
+              src={paymentMethod === "fps" ? fpsQrSrc : paymeQrSrc}
+              alt={
+                paymentMethod === "fps" ? zhHant.fpsQrAlt : zhHant.paymeQrAlt
+              }
+              className="block h-auto max-h-[min(42dvh,14rem)] w-full max-w-[14rem] rounded-md border border-[var(--border)] object-contain sm:max-h-none sm:max-w-none"
+              decoding="async"
+            />
+          </div>
+          <div className="flex min-h-0 min-w-0 flex-col justify-center">
+            <p className="m-0 text-[0.75rem] leading-snug text-[var(--muted)] sm:text-[0.8125rem]">
               {paymentMethod === "fps"
                 ? zhHant.gradingStatusFpsInstructions
                 : zhHant.gradingStatusPaymeInstructions}
@@ -456,16 +458,16 @@ function SubmissionCard({
   const awaiting = s.paymentStatus === "awaiting_confirmation";
 
   return (
-    <li className="rounded-lg border border-[var(--border)] bg-[var(--bg)] px-4 py-3">
+    <li className="rounded-lg border border-[var(--border)] bg-[var(--card)] px-4 py-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <p className="m-0 text-base font-semibold text-[var(--fg)] md:text-lg">
             {zhHant.gradingStatusOrderLabel}：
             {s.orderLabel?.trim() || zhHant.gradingStatusUnassignedBatch}
           </p>
-          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-              <span className="text-xs font-medium text-[var(--muted)]">
+          <div className="mt-2 flex flex-col gap-1.5">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <span className="shrink-0 text-xs font-medium text-[var(--muted)]">
                 {zhHant.gradingStatusBatchStatus}
               </span>
               <StatusFlag
@@ -474,8 +476,8 @@ function SubmissionCard({
               />
             </div>
             {batchReadyForResults ? (
-              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                <span className="text-xs font-medium text-[var(--muted)]">
+              <div className="flex min-w-0 items-center gap-1.5">
+                <span className="shrink-0 text-xs font-medium text-[var(--muted)]">
                   {zhHant.gradingStatusPaymentStatus}
                 </span>
                 <StatusFlag
@@ -840,10 +842,7 @@ export function GradingStatusPage() {
         </button>
       </div>
 
-      <section
-        aria-labelledby="grading-subs-heading"
-        className="mb-10 rounded-lg border border-[var(--border)] bg-[var(--card)] p-5"
-      >
+      <section aria-labelledby="grading-subs-heading">
         <h2
           id="grading-subs-heading"
           className="mb-4 text-lg font-semibold text-[var(--fg)]"
