@@ -86,6 +86,60 @@ const CARD_REPAIR_GALLERY: CardRepairGalleryEntry[] = [
   },
 ];
 
+function CardRepairFaq() {
+  return (
+    <section className="mt-10 mb-4 max-w-[50rem]" aria-labelledby="card-repair-faq">
+      <p className="m-0 text-[0.75rem] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
+        FAQ
+      </p>
+      <h2 id="card-repair-faq" className="m-0 mt-1 text-[1.75rem] font-bold">
+        {zhHant.cardRepairFaqTitle}
+      </h2>
+      <div className="mt-4 overflow-hidden rounded-lg border border-[rgba(197,164,109,0.28)] bg-[var(--card)]">
+        {zhHant.cardRepairFaqs.map((item, index) => (
+          <details
+            key={item.q}
+            name="card-repair-faq"
+            className="group border-b border-[var(--border)] last:border-b-0"
+            ref={(node) => {
+              if (node && index === 0 && node.dataset.init !== "1") {
+                node.open = true;
+                node.dataset.init = "1";
+              }
+            }}
+          >
+            <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5 outline-none hover:bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] focus-visible:bg-[color-mix(in_srgb,var(--accent)_12%,transparent)] [&::-webkit-details-marker]:hidden">
+              <span className="inline-flex h-7 min-w-7 shrink-0 items-center justify-center rounded-sm bg-[var(--accent)] px-1.5 text-[0.7rem] font-bold tabular-nums text-[#222222]">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <span className="min-w-0 flex-1 text-[1.02rem] font-bold leading-snug text-[var(--fg)]">
+                {item.q}
+              </span>
+              <svg
+                viewBox="0 0 20 20"
+                aria-hidden
+                className="h-4 w-4 shrink-0 text-[var(--accent)] transition-transform duration-200 group-open:rotate-180"
+              >
+                <path
+                  d="M5 7.5 10 12.5 15 7.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </summary>
+            <p className="m-0 px-4 pb-4 text-[0.95rem] leading-[1.7] text-[var(--muted)] sm:pl-14 sm:pr-12">
+              {item.a}
+            </p>
+          </details>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function TwoUp({
   item,
   index,
@@ -146,17 +200,11 @@ export function CardRepairServicePage() {
         <h1 className="m-0 text-[2rem] font-medium tracking-[0.04em] md:text-[2.4rem]">
           {zhHant.cardRepairTitle}
         </h1>
-        <p className="m-0 mt-2 text-[0.95rem] font-semibold tracking-[0.02em] text-[var(--muted)]">
-          {zhHant.cardRepairTitleEn}
-        </p>
-        <p className="mt-3 mb-1 max-w-[46rem] leading-[1.7] text-[var(--fg)]">
-          {zhHant.cardRepairIntro}
-        </p>
         <div className="flex flex-wrap w-full gap-4">
           <img
             src="https://cdn.caracardline.com/assets/1780582479414-4238e26fe63f0393-fix-step.webp"
             className="mt-3 h-auto w-full object-cover flex-1 max-w-[700px]"
-            alt="香港專業卡牌維修流程：面交或順豐郵寄、檢查報價、維修、交還卡牌（Hong Kong card repair）"
+            alt="卡牌維修流程：面交或順豐郵寄、檢查報價、維修、交還卡牌"
             decoding="async"
           />
           <section
@@ -223,32 +271,7 @@ export function CardRepairServicePage() {
         </section>
       )}
 
-      <section
-        className="mt-8 mb-4 max-w-[50rem]"
-        aria-labelledby="card-repair-faq"
-      >
-        <h2
-          id="card-repair-faq"
-          className="m-0 text-[1.75rem] font-bold"
-        >
-          {zhHant.cardRepairFaqTitle}
-        </h2>
-        <div className="mt-3 flex flex-col gap-3">
-          {zhHant.cardRepairFaqs.map((item) => (
-            <article
-              key={item.q}
-              className="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4"
-            >
-              <h3 className="m-0 text-[1.05rem] font-bold leading-snug text-[var(--fg)]">
-                {item.q}
-              </h3>
-              <p className="m-0 mt-2 leading-[1.65] text-[var(--muted)]">
-                {item.a}
-              </p>
-            </article>
-          ))}
-        </div>
-      </section>
+      <CardRepairFaq />
 
       <section className="mt-6 mb-4 max-w-[50rem] rounded-lg border border-[var(--border)] bg-[var(--card)] p-4">
         <h2 className="m-0 text-[1.1rem] font-bold">

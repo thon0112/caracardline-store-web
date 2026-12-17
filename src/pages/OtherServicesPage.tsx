@@ -16,7 +16,8 @@ export function OtherServicesPage() {
         >
           {zhHant.cardRepairTitle}
         </Link>
-        （{zhHant.cardRepairTitleEn}）— {zhHant.cardRepairPriceFrom}，
+        {" — "}
+        {zhHant.cardRepairPriceFrom}，
         {zhHant.cardRepairPricePeriod}
       </p>
       <OurService />
