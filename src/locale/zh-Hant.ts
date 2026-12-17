@@ -516,7 +516,7 @@ export const zhHant = {
     "請使用 Payme 掃描下方二維碼或輸入付款代碼完成轉帳，並在備註填寫電話尾四位。",
   gradingStatusPaymentMemoLabel: "備註請填寫：",
   gradingStatusPaymentMemoCopyAria: "複製電話尾四位",
-  gradingStatusPayToReveal: "付款解鎖評分結果",
+  gradingStatusPayToReveal: "付款查看結果",
   gradingStatusViewPayment: "查看付款指示",
   gradingStatusPaymentDialogTitle: "繳付鑑定費",
   gradingStatusPaymentDialogClose: "關閉",
