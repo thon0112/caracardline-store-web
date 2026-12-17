@@ -1,6 +1,6 @@
 # 卡拉卡LINE (Cara Cardline)
 
-> Hong Kong PTCG specialty store: Pokémon TCG products, professional card repair, and PSA grading submission / consignment.
+> Hong Kong PTCG specialty store: Pokémon TCG products, Hong Kong card repair (香港專業卡牌維修), and PSA grading submission / consignment.
 
 ## Main pages
 
@@ -12,7 +12,11 @@
 - [Card pool](https://caracardline.com/catalog/card_pool): card pool listings
 - [About](https://caracardline.com/about): store background
 - [Other services](https://caracardline.com/services): service overview
-- [Card repair](https://caracardline.com/card-repair): professional card repair
+- [Card repair](https://caracardline.com/card-repair): 香港專業卡牌維修 / Hong Kong card repair
+
+## Hong Kong card repair
+
+卡拉卡LINE provides Hong Kong card repair (香港專業卡牌維修) for Pokémon TCG and other trading cards: creases, dents, whitening, scratches, and corner damage. Price from HK$300. Typical turnaround 14–21 working days. Drop-off or SF Express. Results depend on the card; grading scores are not guaranteed. Quote via WhatsApp with front and back photos: https://wa.me/85255053984
 - [Shipping policy](https://caracardline.com/shipping): delivery details
 - [Refund policy](https://caracardline.com/refund): returns and refunds
 - [Disclaimer](https://caracardline.com/disclaimer): legal notice

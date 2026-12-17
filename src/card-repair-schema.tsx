@@ -72,15 +72,21 @@ function buildGalleryItemListJsonLd(
   };
 }
 
-function buildServiceDescription(): string {
-  return [
-    zhHant.cardRepairLede,
-    zhHant.cardRepairPricePeriod,
-    zhHant.cardRepairPriceNote,
-    zhHant.cardRepairNote1,
-    zhHant.cardRepairNote2,
-    zhHant.cardRepairNote3,
-  ].join(" ");
+function buildFaqPageJsonLd(): JsonLd {
+  return {
+    "@type": "FAQPage",
+    "@id": `${CARD_REPAIR_URL}#faq`,
+    url: CARD_REPAIR_URL,
+    inLanguage: ["zh-Hant", "en"],
+    mainEntity: zhHant.cardRepairFaqs.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.a,
+      },
+    })),
+  };
 }
 
 export function buildCardRepairJsonLd(
@@ -93,9 +99,10 @@ export function buildCardRepairJsonLd(
     "@type": "Service",
     "@id": `${CARD_REPAIR_URL}#service`,
     name: zhHant.cardRepairTitle,
-    description: buildServiceDescription(),
+    alternateName: [zhHant.cardRepairTitleEn, "專業卡牌修復", "卡牌維修"],
+    description: zhHant.cardRepairIntro,
     url: CARD_REPAIR_URL,
-    serviceType: "Trading card repair and restoration",
+    serviceType: zhHant.cardRepairTitleEn,
     image: images,
     provider: {
       "@type": "Organization",
@@ -103,8 +110,9 @@ export function buildCardRepairJsonLd(
       url: SITE_ORIGIN,
     },
     areaServed: {
-      "@type": "Country",
+      "@type": "AdministrativeArea",
       name: "Hong Kong",
+      alternateName: "香港",
     },
     offers: {
       "@type": "Offer",
@@ -124,7 +132,7 @@ export function buildCardRepairJsonLd(
       "@type": "ServiceChannel",
       serviceUrl: WHATSAPP_CHAT_URL,
       servicePhone: "+85255053984",
-      availableLanguage: ["zh-Hant"],
+      availableLanguage: ["zh-Hant", "en"],
     },
     potentialAction: {
       "@type": "CommunicateAction",
@@ -138,12 +146,15 @@ export function buildCardRepairJsonLd(
     buildOfferShippingDetails(),
     buildBreadcrumbJsonLd(),
     service,
+    buildFaqPageJsonLd(),
     {
       "@type": "WebPage",
       "@id": CARD_REPAIR_URL,
       url: CARD_REPAIR_URL,
       name: zhHant.cardRepairTitle,
-      description: zhHant.cardRepairLede,
+      alternateName: zhHant.cardRepairTitleEn,
+      description: zhHant.cardRepairMetaDescription,
+      inLanguage: ["zh-Hant", "en"],
       isPartOf: {
         "@type": "WebSite",
         name: BRAND_NAME,

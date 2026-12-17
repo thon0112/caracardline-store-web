@@ -4,7 +4,15 @@ import {
   type CatalogListItem,
 } from "./catalog-api.js";
 import { escapeHtml } from "./escape.js";
-import { buildCardRepairJsonLd, buildHomeJsonLd } from "./jsonld.js";
+import {
+  buildCardRepairJsonLd,
+  buildHomeJsonLd,
+  CARD_REPAIR_FAQS,
+  CARD_REPAIR_INTRO,
+  CARD_REPAIR_META_DESCRIPTION,
+  CARD_REPAIR_NAME,
+  CARD_REPAIR_NAME_EN,
+} from "./jsonld.js";
 import {
   buildCompactProductJsonLd,
   buildProductJsonLd,
@@ -70,7 +78,7 @@ const STATIC: Record<string, SeoPayload> = {
       ul([
         "<strong>鑑定卡與原盒販售</strong> — PSA 鑑定卡‧原盒，上架前把關。",
         "<strong>PSA 專業代鑑服務</strong> — 填表到寄送一條龍。",
-        "<strong>卡牌維修與護理</strong> — 改善微瑕疵，還原最佳外觀。",
+        `<strong>卡牌維修與護理</strong> — <a href="/card-repair">${CARD_REPAIR_NAME}（${CARD_REPAIR_NAME_EN}）</a>，HK$300 起。`,
         "<strong>高價回收與 Trade-in</strong> — 誠懇評估每張卡。",
       ]),
       p("喺卡拉卡LINE，我哋想做嘅唔單止係買賣。歡迎 DM @cara.cardline。"),
@@ -98,7 +106,7 @@ const STATIC: Record<string, SeoPayload> = {
         "除網店購物外，若您需要鑑定送評、批量洽購、寄賣或其他合作，歡迎與我們聯繫；以下為常見服務方向，實際內容與費用以洽談為準。",
       ),
       ul([
-        '<a href="/card-repair">專業卡牌修復服務</a>（$300 起）',
+        `<a href="/card-repair">${CARD_REPAIR_NAME}（${CARD_REPAIR_NAME_EN}）</a>（HK$300 起，約 14–21 個工作日）`,
         "PSA 代鑑代辦諮詢",
         "高價回收與 Trade-in",
         `<a href="${WHATSAPP_CHAT_URL}">WhatsApp 聯絡</a>`,
@@ -107,19 +115,19 @@ const STATIC: Record<string, SeoPayload> = {
   },
   "/card-repair": {
     meta: {
-      title: formatPageTitle("專業卡牌修復"),
-      description:
-        "專業卡片修復服務：精修摺痕、壓痕、白邊、白點及各種損傷。針對各類卡片損壞進行細緻還原，讓您的收藏品重現完美品相。",
+      title: formatPageTitle(`${CARD_REPAIR_NAME} · Hong Kong Card Repair`),
+      description: CARD_REPAIR_META_DESCRIPTION,
       canonicalPath: "/card-repair",
     },
     bodyHtml: [
-      h1("專業卡牌修復服務"),
-      p("修復費用 $300.00 起"),
-      p("需時 14 - 21 個工作日 (加急另議)"),
-      p("視乎修復項目及卡牌價錢調整"),
-      p(
-        "以下展示部分修復前後對比案例。每張卡的受損程度與材質不同，實際效果以評估為準；如需報價與流程，請 WhatsApp 聯絡我們。",
-      ),
+      h1(CARD_REPAIR_NAME),
+      p(CARD_REPAIR_NAME_EN),
+      p(CARD_REPAIR_INTRO),
+      p("修復費用 HK$300 起"),
+      p("需時 14–21 個工作日（加急另議）"),
+      p("可面交或順豐郵寄。視乎修復項目及卡牌價錢調整。"),
+      h2("常見問題"),
+      ...CARD_REPAIR_FAQS.flatMap((item) => [h2(item.q), p(item.a)]),
       h2("注意事項"),
       ul([
         "修復服務旨在改善外觀觀感與基本護理；不保證達到特定鑑定分數。",

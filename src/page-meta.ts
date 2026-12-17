@@ -50,8 +50,8 @@ export const PAGE_META = {
     canonicalPath: "/services",
   },
   cardRepair: {
-    title: formatPageTitle("專業卡牌修復"),
-    description: "專業卡片修復服務：精修摺痕、壓痕、白邊、白點及各種損傷。針對各類卡片損壞進行細緻還原，讓您的收藏品重現完美品相。",
+    title: formatPageTitle("香港專業卡牌維修 · Hong Kong Card Repair"),
+    description: zhHant.cardRepairMetaDescription,
     canonicalPath: "/card-repair",
   },
   disclaimer: {

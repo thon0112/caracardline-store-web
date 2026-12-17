@@ -110,7 +110,7 @@ export const zhHant = {
     "想幫自己嘅愛卡攞個身份證，但又覺得寄美國 PSA 好複雜、驚寄失？交畀我哋啦。我哋會溫柔處理每一張卡，由填表到寄送一條龍幫你搞掂，等你可以安坐家中等愛卡「載譽歸來」。",
   aboutSvc3Title: "【 卡牌維修與護理 】",
   aboutSvc3Body:
-    "有時愛卡唔小心有啲微瑕疵、或者存放耐咗出現問題，真係會好心痛。我哋提供細緻嘅維護服務，運用專業工具盡力幫卡牌還原「最靚狀態」，等佢哋可以重新煥發光彩。",
+    "有時愛卡唔小心有啲微瑕疵、或者存放耐咗出現問題，真係會好心痛。我哋喺香港提供專業卡牌維修（Hong Kong card repair），運用專業工具盡力幫卡牌還原「最靚狀態」。費用 HK$300 起。",
   aboutSvc4Title: "【 高價回收與 Trade-in 】",
   aboutSvc4Body:
     "收藏嘅喜好隨時會變，或者想騰出空間迎接新寵？我哋好歡迎大家攞 PSA 卡返嚟交流或者 Trade-in。我哋會用最誠懇嘅態度去評估每張卡嘅價值，幫佢哋搵到下一個愛惜佢哋嘅主人。",
@@ -119,7 +119,7 @@ export const zhHant = {
   aboutSvc2Label: "代鑑",
   aboutSvc2Chips: ["PSA 代鑑代辦", "填表到寄送一條龍", "安心跟進流程"],
   aboutSvc3Label: "修復",
-  aboutSvc3Chips: ["細緻維護護理", "改善微瑕疵", "還原最佳外觀"],
+  aboutSvc3Chips: ["香港專業卡牌維修", "改善微瑕疵", "還原最佳外觀"],
   aboutSvc4Label: "交流",
   aboutSvc4Chips: ["高價回收報價", "Trade-in 換藏", "誠懇評估每張卡"],
   aboutClosing1: "喺卡拉卡LINE，我哋想做嘅唔單止係買賣。",
@@ -139,9 +139,33 @@ export const zhHant = {
     "請透過網站頁尾「聯絡我們」訊息管道，簡述您的需求。我們會在能力範圍內盡快回覆。",
   otherServicesBackCatalog: "返回商品目錄",
 
-  cardRepairTitle: "專業卡牌修復服務",
+  cardRepairTitle: "香港專業卡牌維修",
+  cardRepairTitleEn: "Hong Kong card repair",
+  cardRepairMetaDescription:
+    "卡拉卡LINE 香港專業卡牌維修（Hong Kong card repair）：PTCG／寶可夢卡摺痕、壓痕、白邊、刮傷。HK$300 起，約 14–21 個工作日，可面交或順豐。",
+  cardRepairIntro:
+    "卡拉卡LINE 在香港提供專業卡牌維修（Hong Kong card repair），處理 Pokémon TCG（PTCG）及其他收藏卡的摺痕、壓痕、白邊、白點、刮傷與邊角損傷。修復費用 HK$300 起，一般需時 14–21 個工作日，可面交或順豐郵寄。實際效果視卡況而定，報價前請 WhatsApp 附上正反面清晰照片。",
   cardRepairLede:
     "以下展示部分修復前後對比案例（Before / After）。每張卡的受損程度與材質不同，實際效果以評估為準；如需報價與流程，請 WhatsApp 聯絡我們。",
+  cardRepairFaqTitle: "常見問題",
+  cardRepairFaqs: [
+    {
+      q: "香港邊度可以做專業卡牌維修？",
+      a: "卡拉卡LINE 在香港提供專業卡牌維修（Hong Kong card repair）。可面交或順豐郵寄；請先用 WhatsApp 附上卡牌正反面清晰照片查詢報價與流程。",
+    },
+    {
+      q: "What does Hong Kong card repair cover?",
+      a: "Creases, dents, whitening, edge wear, scratches, and some corner or back damage on Pokémon TCG and other trading cards. 補色屬加工，白點範圍太大或太深時未必建議。每張卡的材質與受損程度不同，實際效果以評估為準。",
+    },
+    {
+      q: "香港專業卡牌維修幾錢、要幾耐？",
+      a: "修復費用 HK$300 起，視修復項目及卡牌價值調整。一般需時 14–21 個工作日，加急另議。",
+    },
+    {
+      q: "維修後會保證 PSA 分數嗎？",
+      a: "不會。服務旨在改善外觀觀感與基本護理，不保證達到特定鑑定分數。修復屬不可逆處理，建議先諮詢評估可行性與風險。",
+    },
+  ],
   cardRepairCtaWhatsApp: "WhatsApp查詢",
   cardRepairCtaHint: "（建議附上卡牌正反面清晰照片）",
   cardRepairBefore: "修復前",

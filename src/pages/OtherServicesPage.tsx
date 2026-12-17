@@ -1,3 +1,4 @@
+import { Link } from "wouter";
 import { useDocumentMeta } from "../document-meta.js";
 import { zhHant } from "../locale/zh-Hant.js";
 import OurService from "../components/OurService.js";
@@ -8,6 +9,16 @@ export function OtherServicesPage() {
   return (
     <div>
       <h1 className="m-0 mb-5 text-[2rem] font-medium tracking-[0.03em] md:text-[2.35rem]">{zhHant.otherServicesTitle}</h1>
+      <p className="m-0 mb-5 max-w-[42rem] leading-[1.6] text-[var(--muted)]">
+        <Link
+          href="/card-repair"
+          className="font-semibold text-[var(--accent)] no-underline hover:underline"
+        >
+          {zhHant.cardRepairTitle}
+        </Link>
+        （{zhHant.cardRepairTitleEn}）— {zhHant.cardRepairPriceFrom}，
+        {zhHant.cardRepairPricePeriod}
+      </p>
       <OurService />
       <section className="mt-4 mb-7 max-w-[42rem]">
         <h2 className="m-0 mb-[0.65rem] text-[1.1rem] font-semibold text-[var(--fg)]">

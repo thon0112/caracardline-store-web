@@ -113,7 +113,7 @@ function TwoUp({
           </div>
           <img
             src={item.beforeUrl}
-            alt={`${item.title} before`}
+            alt={`${item.title} 修復前`}
             className={`block aspect-[4/4] w-full rounded-lg object-cover ${item.imagePosition === "top" ? "object-top" : item.imagePosition === "center" ? "object-center" : "object-bottom"}`}
             loading="lazy"
             decoding="async"
@@ -126,7 +126,7 @@ function TwoUp({
           </div>
           <img
             src={item.afterUrl}
-            alt={`${item.title} after`}
+            alt={`${item.title} 修復後`}
             className={`block aspect-[4/4] w-full rounded-lg object-cover ${item.imagePosition === "top" ? "object-top" : item.imagePosition === "center" ? "object-center" : "object-bottom"}`}
             loading="lazy"
             decoding="async"
@@ -146,11 +146,17 @@ export function CardRepairServicePage() {
         <h1 className="m-0 text-[2rem] font-medium tracking-[0.04em] md:text-[2.4rem]">
           {zhHant.cardRepairTitle}
         </h1>
+        <p className="m-0 mt-2 text-[0.95rem] font-semibold tracking-[0.02em] text-[var(--muted)]">
+          {zhHant.cardRepairTitleEn}
+        </p>
+        <p className="mt-3 mb-1 max-w-[46rem] leading-[1.7] text-[var(--fg)]">
+          {zhHant.cardRepairIntro}
+        </p>
         <div className="flex flex-wrap w-full gap-4">
           <img
             src="https://cdn.caracardline.com/assets/1780582479414-4238e26fe63f0393-fix-step.webp"
             className="mt-3 h-auto w-full object-cover flex-1 max-w-[700px]"
-            alt="A four-panel instructional graphic illustrating a card repair process, featuring a Cubone as the repair technician"
+            alt="香港專業卡牌維修流程：面交或順豐郵寄、檢查報價、維修、交還卡牌（Hong Kong card repair）"
             decoding="async"
           />
           <section
@@ -216,6 +222,33 @@ export function CardRepairServicePage() {
           ))}
         </section>
       )}
+
+      <section
+        className="mt-8 mb-4 max-w-[50rem]"
+        aria-labelledby="card-repair-faq"
+      >
+        <h2
+          id="card-repair-faq"
+          className="m-0 text-[1.75rem] font-bold"
+        >
+          {zhHant.cardRepairFaqTitle}
+        </h2>
+        <div className="mt-3 flex flex-col gap-3">
+          {zhHant.cardRepairFaqs.map((item) => (
+            <article
+              key={item.q}
+              className="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4"
+            >
+              <h3 className="m-0 text-[1.05rem] font-bold leading-snug text-[var(--fg)]">
+                {item.q}
+              </h3>
+              <p className="m-0 mt-2 leading-[1.65] text-[var(--muted)]">
+                {item.a}
+              </p>
+            </article>
+          ))}
+        </div>
+      </section>
 
       <section className="mt-6 mb-4 max-w-[50rem] rounded-lg border border-[var(--border)] bg-[var(--card)] p-4">
         <h2 className="m-0 text-[1.1rem] font-bold">

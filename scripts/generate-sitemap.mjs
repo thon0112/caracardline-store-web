@@ -135,7 +135,13 @@ function buildXml(slugMap) {
 
   for (const path of STATIC_PATHS) {
     const priority =
-      path === "/" ? "1.0" : path.startsWith("/catalog") ? "0.8" : "0.7";
+      path === "/"
+        ? "1.0"
+        : path === "/card-repair"
+          ? "0.9"
+          : path.startsWith("/catalog")
+            ? "0.8"
+            : "0.7";
     const changefreq = path === "/" || path.startsWith("/catalog") ? "daily" : "weekly";
     parts.push(
       urlEntry(path, { lastmod: today, changefreq, priority }),

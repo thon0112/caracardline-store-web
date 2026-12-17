@@ -165,6 +165,32 @@ export function buildHomeJsonLd(featured: JsonLd[]): JsonLd {
   return { "@context": "https://schema.org", "@graph": graph };
 }
 
+export const CARD_REPAIR_NAME = "香港專業卡牌維修";
+export const CARD_REPAIR_NAME_EN = "Hong Kong card repair";
+export const CARD_REPAIR_META_DESCRIPTION =
+  "卡拉卡LINE 香港專業卡牌維修（Hong Kong card repair）：PTCG／寶可夢卡摺痕、壓痕、白邊、刮傷。HK$300 起，約 14–21 個工作日，可面交或順豐。";
+export const CARD_REPAIR_INTRO =
+  "卡拉卡LINE 在香港提供專業卡牌維修（Hong Kong card repair），處理 Pokémon TCG（PTCG）及其他收藏卡的摺痕、壓痕、白邊、白點、刮傷與邊角損傷。修復費用 HK$300 起，一般需時 14–21 個工作日，可面交或順豐郵寄。實際效果視卡況而定，報價前請 WhatsApp 附上正反面清晰照片。";
+
+export const CARD_REPAIR_FAQS: { q: string; a: string }[] = [
+  {
+    q: "香港邊度可以做專業卡牌維修？",
+    a: "卡拉卡LINE 在香港提供專業卡牌維修（Hong Kong card repair）。可面交或順豐郵寄；請先用 WhatsApp 附上卡牌正反面清晰照片查詢報價與流程。",
+  },
+  {
+    q: "What does Hong Kong card repair cover?",
+    a: "Creases, dents, whitening, edge wear, scratches, and some corner or back damage on Pokémon TCG and other trading cards. 補色屬加工，白點範圍太大或太深時未必建議。每張卡的材質與受損程度不同，實際效果以評估為準。",
+  },
+  {
+    q: "香港專業卡牌維修幾錢、要幾耐？",
+    a: "修復費用 HK$300 起，視修復項目及卡牌價值調整。一般需時 14–21 個工作日，加急另議。",
+  },
+  {
+    q: "維修後會保證 PSA 分數嗎？",
+    a: "不會。服務旨在改善外觀觀感與基本護理，不保證達到特定鑑定分數。修復屬不可逆處理，建議先諮詢評估可行性與風險。",
+  },
+];
+
 export function buildCardRepairJsonLd(): JsonLd {
   const url = `${SITE_ORIGIN}/card-repair`;
   return {
@@ -190,7 +216,7 @@ export function buildCardRepairJsonLd(): JsonLd {
           {
             "@type": "ListItem",
             position: 3,
-            name: "專業卡牌修復服務",
+            name: CARD_REPAIR_NAME,
             item: url,
           },
         ],
@@ -198,17 +224,21 @@ export function buildCardRepairJsonLd(): JsonLd {
       {
         "@type": "Service",
         "@id": `${url}#service`,
-        name: "專業卡牌修復服務",
-        description:
-          "專業卡牌修復：精修摺痕、壓痕、白邊、白點及各種損傷。費用 $300 起，需時約 14–21 個工作日。不保證達到特定鑑定分數。",
+        name: CARD_REPAIR_NAME,
+        alternateName: [CARD_REPAIR_NAME_EN, "專業卡牌修復", "卡牌維修"],
+        description: CARD_REPAIR_INTRO,
         url,
-        serviceType: "Trading card repair and restoration",
+        serviceType: CARD_REPAIR_NAME_EN,
         provider: {
           "@type": "Organization",
           name: BRAND_NAME,
           url: SITE_ORIGIN,
         },
-        areaServed: { "@type": "Country", name: "Hong Kong" },
+        areaServed: {
+          "@type": "AdministrativeArea",
+          name: "Hong Kong",
+          alternateName: "香港",
+        },
         offers: {
           "@type": "Offer",
           url,
@@ -227,8 +257,30 @@ export function buildCardRepairJsonLd(): JsonLd {
           "@type": "ServiceChannel",
           serviceUrl: WHATSAPP_CHAT_URL,
           servicePhone: "+85255053984",
-          availableLanguage: ["zh-Hant"],
+          availableLanguage: ["zh-Hant", "en"],
         },
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${url}#faq`,
+        url,
+        inLanguage: ["zh-Hant", "en"],
+        mainEntity: CARD_REPAIR_FAQS.map((item) => ({
+          "@type": "Question",
+          name: item.q,
+          acceptedAnswer: { "@type": "Answer", text: item.a },
+        })),
+      },
+      {
+        "@type": "WebPage",
+        "@id": url,
+        url,
+        name: CARD_REPAIR_NAME,
+        alternateName: CARD_REPAIR_NAME_EN,
+        description: CARD_REPAIR_META_DESCRIPTION,
+        inLanguage: ["zh-Hant", "en"],
+        isPartOf: { "@type": "WebSite", name: BRAND_NAME, url: SITE_ORIGIN },
+        about: { "@id": `${url}#service` },
       },
     ],
   };
