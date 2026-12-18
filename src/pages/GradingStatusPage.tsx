@@ -201,25 +201,15 @@ function LockIcon({ className }: { className?: string }) {
 function LockedResultPreview() {
   return (
     <p
-      className="m-0 mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[var(--muted)]"
+      className="m-0 mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-[var(--muted)]"
       aria-label={zhHant.gradingStatusResultLockedAria}
     >
-      <span className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[color-mix(in_srgb,var(--muted)_12%,transparent)] px-1.5 py-0.5 text-[0.7rem] font-semibold tracking-wide">
-        <LockIcon className="h-3 w-3 shrink-0" />
-        {zhHant.gradingStatusResultLockedPlaceholder}
-      </span>
-      <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-        <span>
-          {zhHant.gradingStatusGradeLabel}{" "}
-          <span
-            className="inline-block select-none blur-[3.5px] tabular-nums tracking-wider"
-            aria-hidden
-          >
-            {zhHant.gradingStatusGradeLockedMask}
-          </span>
+      <span className="inline-flex min-w-0 items-center gap-2">
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--border)] bg-[color-mix(in_srgb,var(--muted)_12%,transparent)] px-1.5 py-0.5 text-[0.7rem] font-semibold tracking-wide">
+          <LockIcon className="h-3 w-3 shrink-0" />
+          {zhHant.gradingStatusResultLockedPlaceholder}
         </span>
-        <span aria-hidden>·</span>
-        <span>
+        <span className="min-w-0 truncate">
           {zhHant.gradingStatusCertLabel}{" "}
           <span
             className="inline-block select-none blur-[3.5px] tabular-nums tracking-wider"
@@ -227,6 +217,15 @@ function LockedResultPreview() {
           >
             {zhHant.gradingStatusCertLockedMask}
           </span>
+        </span>
+      </span>
+      <span className="shrink-0 text-right">
+        {zhHant.gradingStatusGradeLabel}{" "}
+        <span
+          className="inline-block select-none blur-[3.5px] tabular-nums tracking-wider"
+          aria-hidden
+        >
+          {zhHant.gradingStatusGradeLockedMask}
         </span>
       </span>
     </p>
@@ -672,7 +671,7 @@ function SubmissionCard({
                     {displayCardName(card.description)}
                   </p>
                   {showResult ? (
-                    <p className="m-0 mt-1.5 flex items-center justify-between gap-3 text-[var(--muted)]">
+                    <p className="m-0 mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-[var(--muted)]">
                       {card.certNumber?.trim() ? (
                         <span className="min-w-0">
                           {zhHant.gradingStatusCertLabel}{" "}
