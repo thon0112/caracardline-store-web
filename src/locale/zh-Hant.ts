@@ -509,6 +509,10 @@ export const zhHant = {
   gradingPaymentStatusCancelled: "已取消",
   gradingStatusPricingCalculating: "價錢計算中",
   gradingStatusResultsLockedUntilPaid: "付款後可查看評分與證書編號",
+  gradingStatusResultLockedPlaceholder: "已鎖定",
+  gradingStatusResultLockedAria: "評分結果已鎖定，付款後可查看",
+  gradingStatusGradeLockedMask: "••••",
+  gradingStatusCertLockedMask: "••••••••",
   gradingStatusAmountDue: "應付鑑定費",
   gradingStatusFpsInstructions:
     "「轉數快」轉入以下帳戶，並在備註填寫電話尾四位以便對帳。",

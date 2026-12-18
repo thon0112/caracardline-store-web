@@ -159,11 +159,79 @@ function psaCertUrl(certNumber: string | null | undefined): string | null {
   return `https://www.psacard.com/cert/${digits}`;
 }
 
+/** Show ALL CAPS card names as Title Case; leave mixed case as stored. */
+function displayCardName(description: string | null | undefined): string {
+  const raw = description?.trim() ?? "";
+  if (!raw) return zhHant.gradingStatusCardUntitled;
+  const letters = raw.replace(/[^A-Za-z]/g, "");
+  if (letters.length > 0 && letters === letters.toUpperCase()) {
+    return raw
+      .toLowerCase()
+      .replace(/(^|[\s\-_/()])(\S)/g, (_, sep: string, ch: string) =>
+        `${sep}${ch.toUpperCase()}`,
+      );
+  }
+  return raw;
+}
+
 const fieldLabel = "mb-[0.35rem] block cursor-pointer text-sm font-semibold";
 const fieldInput =
   "w-full rounded-lg border border-[var(--border)] bg-[var(--card)] px-[0.65rem] py-2 font-inherit text-base text-[var(--fg)]";
 const outlineBtn =
   "cursor-pointer rounded-lg border border-[var(--accent)] bg-transparent px-[0.85rem] py-2 text-center font-semibold text-[var(--accent)] hover:bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] disabled:cursor-not-allowed disabled:opacity-50";
+
+function LockIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      aria-hidden
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="4.5" y="9" width="11" height="8" rx="1.5" />
+      <path d="M7 9V6.5a3 3 0 0 1 6 0V9" />
+    </svg>
+  );
+}
+
+function LockedResultPreview() {
+  return (
+    <p
+      className="m-0 mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[var(--muted)]"
+      aria-label={zhHant.gradingStatusResultLockedAria}
+    >
+      <span className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[color-mix(in_srgb,var(--muted)_12%,transparent)] px-1.5 py-0.5 text-[0.7rem] font-semibold tracking-wide">
+        <LockIcon className="h-3 w-3 shrink-0" />
+        {zhHant.gradingStatusResultLockedPlaceholder}
+      </span>
+      <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+        <span>
+          {zhHant.gradingStatusGradeLabel}{" "}
+          <span
+            className="inline-block select-none blur-[3.5px] tabular-nums tracking-wider"
+            aria-hidden
+          >
+            {zhHant.gradingStatusGradeLockedMask}
+          </span>
+        </span>
+        <span aria-hidden>·</span>
+        <span>
+          {zhHant.gradingStatusCertLabel}{" "}
+          <span
+            className="inline-block select-none blur-[3.5px] tabular-nums tracking-wider"
+            aria-hidden
+          >
+            {zhHant.gradingStatusCertLockedMask}
+          </span>
+        </span>
+      </span>
+    </p>
+  );
+}
 
 function GradingStatusBanner({ showDescription }: { showDescription: boolean }) {
   return (
@@ -459,14 +527,14 @@ function SubmissionCard({
   const awaiting = s.paymentStatus === "awaiting_confirmation";
 
   return (
-    <li className="rounded-lg border border-[var(--border)] bg-[var(--card)] px-4 py-3">
-      <div className="flex items-start justify-between gap-3">
+    <li className="rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-3">
+      <p className="m-0 w-full text-base font-semibold text-[var(--fg)] md:text-lg">
+        {zhHant.gradingStatusOrderLabel}：
+        {s.orderLabel?.trim() || zhHant.gradingStatusUnassignedBatch}
+      </p>
+      <div className="mt-2 flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <p className="m-0 text-base font-semibold text-[var(--fg)] md:text-lg">
-            {zhHant.gradingStatusOrderLabel}：
-            {s.orderLabel?.trim() || zhHant.gradingStatusUnassignedBatch}
-          </p>
-          <div className="mt-2 flex flex-col gap-1.5">
+          <div className="flex flex-col gap-1.5">
             <div className="flex min-w-0 items-center gap-1.5">
               <span className="shrink-0 text-xs font-medium text-[var(--muted)]">
                 {zhHant.gradingStatusBatchStatus}
@@ -517,9 +585,12 @@ function SubmissionCard({
           {showPayUi ? (
             <button
               type="button"
-              className="max-w-[9.5rem] cursor-pointer rounded-lg border border-[var(--accent)] bg-[var(--accent-fill)] px-2.5 py-1.5 text-center text-[0.75rem] font-semibold leading-snug text-[var(--on-accent-fill)] hover:opacity-90"
+              className="inline-flex max-w-[9.5rem] cursor-pointer items-center justify-center gap-1 rounded-lg border border-[var(--accent)] bg-[var(--accent-fill)] px-2.5 py-1.5 text-center text-[0.75rem] font-semibold leading-snug text-[var(--on-accent-fill)] hover:opacity-90"
               onClick={() => setPayOpen(true)}
             >
+              {!awaiting ? (
+                <LockIcon className="h-3.5 w-3.5 shrink-0" />
+              ) : null}
               {awaiting
                 ? zhHant.gradingStatusViewPayment
                 : zhHant.gradingStatusPayToReveal}
@@ -543,18 +614,18 @@ function SubmissionCard({
       ) : null}
 
       {showCards ? (
-        <details className="group mt-3 border-t border-[var(--border)] pt-2">
-          <summary className="flex cursor-pointer list-none items-center gap-2 py-1.5 outline-none hover:text-[var(--accent)] [&::-webkit-details-marker]:hidden">
-            <span className="min-w-0 flex-1 text-sm font-semibold text-[var(--fg)] group-hover:text-[var(--accent)]">
+        <details className="group mt-3">
+          <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--muted)_10%,transparent)] px-3 py-2.5 outline-none transition-colors hover:border-[var(--accent)] hover:bg-[color-mix(in_srgb,var(--accent)_12%,transparent)] group-open:border-[var(--accent)] group-open:bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] [&::-webkit-details-marker]:hidden">
+            <span className="min-w-0 flex-1 text-sm font-semibold text-[var(--fg)] group-hover:text-[var(--accent)] group-open:text-[var(--accent)]">
               {zhHant.gradingStatusCardsHeading}
-              <span className="ml-1.5 font-normal text-[var(--muted)]">
+              <span className="ml-1.5 font-normal text-[var(--muted)] group-hover:text-[var(--accent)] group-open:text-[var(--accent)]">
                 ({s.cards!.length})
               </span>
             </span>
             <svg
               viewBox="0 0 20 20"
               aria-hidden
-              className="h-4 w-4 shrink-0 text-[var(--accent)] transition-transform duration-200 group-open:rotate-180"
+              className="h-4 w-4 shrink-0 text-[var(--muted)] transition-transform duration-200 group-hover:text-[var(--accent)] group-open:rotate-180 group-open:text-[var(--accent)]"
             >
               <path
                 d="M5 7.5 10 12.5 15 7.5"
@@ -572,9 +643,15 @@ function SubmissionCard({
               {zhHant.gradingStatusPricingCalculating}
             </p>
           ) : !resultsUnlocked ? (
-            <p className="m-0 mt-2 text-sm text-[var(--muted)]">
-              {zhHant.gradingStatusResultsLockedUntilPaid}
-            </p>
+            <div
+              role="status"
+              className="mt-2 flex items-start gap-2 rounded-lg border border-[#c9a227]/55 bg-[#c9a227]/15 px-3 py-2.5 text-sm leading-snug text-[#e6c85a]"
+            >
+              <LockIcon className="mt-0.5 h-4 w-4 shrink-0" />
+              <p className="m-0 font-medium">
+                {zhHant.gradingStatusResultsLockedUntilPaid}
+              </p>
+            </div>
           ) : null}
 
           <ul className="m-0 mt-2 list-none space-y-2 p-0 pb-1">
@@ -584,27 +661,20 @@ function SubmissionCard({
                 resultsUnlocked &&
                 (Boolean(card.grade?.trim()) ||
                   Boolean(card.certNumber?.trim()));
+              const showLockedPreview =
+                s.pricingComplete && !resultsUnlocked;
               return (
                 <li
                   key={card.id}
                   className="rounded-md border border-[var(--border)] px-3 py-2 text-sm"
                 >
-                  <p className="m-0 font-medium text-[var(--fg)]">
-                    {card.description?.trim() ||
-                      zhHant.gradingStatusCardUntitled}
+                  <p className="m-0 text-xs font-medium text-[var(--fg)]">
+                    {displayCardName(card.description)}
                   </p>
                   {showResult ? (
-                    <p className="m-0 mt-1 text-[var(--muted)]">
-                      {card.grade?.trim() ? (
-                        <span>
-                          {zhHant.gradingStatusGradeLabel} {card.grade}
-                        </span>
-                      ) : null}
-                      {card.grade?.trim() && card.certNumber?.trim()
-                        ? " · "
-                        : null}
+                    <p className="m-0 mt-1.5 flex items-center justify-between gap-3 text-[var(--muted)]">
                       {card.certNumber?.trim() ? (
-                        <span>
+                        <span className="min-w-0">
                           {zhHant.gradingStatusCertLabel}{" "}
                           {certHref ? (
                             <a
@@ -619,8 +689,17 @@ function SubmissionCard({
                             card.certNumber
                           )}
                         </span>
+                      ) : (
+                        <span />
+                      )}
+                      {card.grade?.trim() ? (
+                        <span className="shrink-0 text-right">
+                          {zhHant.gradingStatusGradeLabel} {card.grade}
+                        </span>
                       ) : null}
                     </p>
+                  ) : showLockedPreview ? (
+                    <LockedResultPreview />
                   ) : null}
                 </li>
               );
