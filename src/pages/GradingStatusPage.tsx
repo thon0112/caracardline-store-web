@@ -614,17 +614,17 @@ function SubmissionCard({
 
       {showCards ? (
         <details className="group mt-3">
-          <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--muted)_10%,transparent)] px-3 py-2.5 outline-none transition-colors hover:border-[var(--accent)] hover:bg-[color-mix(in_srgb,var(--accent)_12%,transparent)] group-open:border-[var(--accent)] group-open:bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] [&::-webkit-details-marker]:hidden">
-            <span className="min-w-0 flex-1 text-sm font-semibold text-[var(--fg)] group-hover:text-[var(--accent)] group-open:text-[var(--accent)]">
+          <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--muted)_10%,transparent)] px-3 py-2.5 outline-none [&::-webkit-details-marker]:hidden">
+            <span className="min-w-0 flex-1 text-sm font-semibold text-[var(--fg)]">
               {zhHant.gradingStatusCardsHeading}
-              <span className="ml-1.5 font-normal text-[var(--muted)] group-hover:text-[var(--accent)] group-open:text-[var(--accent)]">
+              <span className="ml-1.5 font-normal text-[var(--muted)]">
                 ({s.cards!.length})
               </span>
             </span>
             <svg
               viewBox="0 0 20 20"
               aria-hidden
-              className="h-4 w-4 shrink-0 text-[var(--muted)] transition-transform duration-200 group-hover:text-[var(--accent)] group-open:rotate-180 group-open:text-[var(--accent)]"
+              className="h-4 w-4 shrink-0 text-[var(--muted)] transition-transform duration-200 group-open:rotate-180"
             >
               <path
                 d="M5 7.5 10 12.5 15 7.5"
@@ -638,13 +638,13 @@ function SubmissionCard({
           </summary>
 
           {!s.pricingComplete ? (
-            <p className="m-0 mt-2 text-sm text-[var(--muted)]">
+            <p className="m-0 mt-3 text-sm text-[var(--muted)]">
               {zhHant.gradingStatusPricingCalculating}
             </p>
           ) : !resultsUnlocked ? (
             <div
               role="status"
-              className="mt-2 flex items-start gap-2 rounded-lg border border-[#c9a227]/55 bg-[#c9a227]/15 px-3 py-2.5 text-sm leading-snug text-[#e6c85a]"
+              className="mt-3 flex items-start gap-2 rounded-lg border border-[#c9a227] bg-[#e6c85a] px-3 py-2.5 text-sm leading-snug text-[#1c1815]"
             >
               <LockIcon className="mt-0.5 h-4 w-4 shrink-0" />
               <p className="m-0 font-medium">
@@ -653,7 +653,7 @@ function SubmissionCard({
             </div>
           ) : null}
 
-          <ul className="m-0 mt-2 list-none space-y-2 p-0 pb-1">
+          <ul className="m-0 mt-3 list-none space-y-2 p-0 pb-1">
             {s.cards!.map((card) => {
               const certHref = psaCertUrl(card.certNumber);
               const showResult =
