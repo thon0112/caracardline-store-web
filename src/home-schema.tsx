@@ -1,51 +1,27 @@
 import type { CatalogListItem } from "./api.js";
 import { zhHant } from "./locale/zh-Hant.js";
-import { WHATSAPP_CHAT_URL } from "./components/WhatsAppFloat.js";
 import { buildCatalogProductJsonLd } from "./catalog-product-schema.js";
 import { edgeSeoAlreadyPresent } from "./edge-seo-present.js";
 import {
+  buildOrganizationJsonLd,
+  organizationIdRef,
+} from "./organization-schema.js";
+import {
   BRAND_NAME,
   DEFAULT_OG_IMAGE,
+  ORGANIZATION_ID,
   SITE_DESCRIPTION,
-  SITE_LOGO_URL,
   SITE_ORIGIN,
   SITE_TITLE,
   type JsonLd,
 } from "./site-seo.js";
-import {
-  buildMerchantReturnPolicy,
-  merchantReturnPolicyRef,
-} from "./merchant-return-policy.js";
+import { buildMerchantReturnPolicy } from "./merchant-return-policy.js";
 import { buildOfferShippingDetails } from "./offer-shipping-details.js";
 
 const HOME_URL = `${SITE_ORIGIN}/`;
-const ORGANIZATION_ID = `${SITE_ORIGIN}/#organization`;
 const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
 const WEBPAGE_ID = `${HOME_URL}#webpage`;
 const STORE_ID = `${SITE_ORIGIN}/#store`;
-
-const INSTAGRAM_URL = "https://www.instagram.com/cara.cardline/";
-const THREADS_URL = "https://www.threads.com/@cara.cardline";
-
-function buildOrganizationJsonLd(): JsonLd {
-  return {
-    "@type": "Organization",
-    "@id": ORGANIZATION_ID,
-    name: BRAND_NAME,
-    url: SITE_ORIGIN,
-    logo: SITE_LOGO_URL,
-    image: DEFAULT_OG_IMAGE,
-    description: SITE_DESCRIPTION,
-    sameAs: [INSTAGRAM_URL, THREADS_URL],
-    contactPoint: {
-      "@type": "ContactPoint",
-      contactType: "customer service",
-      availableLanguage: ["zh-Hant"],
-      url: WHATSAPP_CHAT_URL,
-    },
-    hasMerchantReturnPolicy: merchantReturnPolicyRef(),
-  };
-}
 
 function buildWebSiteJsonLd(): JsonLd {
   return {
@@ -54,7 +30,7 @@ function buildWebSiteJsonLd(): JsonLd {
     url: SITE_ORIGIN,
     name: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    publisher: { "@id": ORGANIZATION_ID },
+    publisher: organizationIdRef(),
     inLanguage: "zh-Hant",
     potentialAction: {
       "@type": "SearchAction",
@@ -75,7 +51,7 @@ function buildWebPageJsonLd(): JsonLd {
     name: SITE_TITLE,
     description: SITE_DESCRIPTION,
     isPartOf: { "@id": WEBSITE_ID },
-    about: { "@id": ORGANIZATION_ID },
+    about: organizationIdRef(),
     primaryImageOfPage: DEFAULT_OG_IMAGE,
     inLanguage: "zh-Hant",
   };
@@ -94,7 +70,7 @@ function buildOnlineStoreJsonLd(): JsonLd {
       "@type": "Country",
       name: "Hong Kong",
     },
-    parentOrganization: { "@id": ORGANIZATION_ID },
+    parentOrganization: organizationIdRef(),
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: zhHant.catalogTitle,

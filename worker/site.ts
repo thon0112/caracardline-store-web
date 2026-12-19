@@ -10,6 +10,8 @@ export const SITE_LOGO_URL =
 export const WHATSAPP_CHAT_URL = "https://wa.me/85255053984";
 export const INSTAGRAM_URL = "https://www.instagram.com/cara.cardline/";
 export const THREADS_URL = "https://www.threads.com/@cara.cardline";
+export const CAROUSELL_URL = "https://www.carousell.com.hk/u/cara.cardline";
+export const BRAND_ALTERNATE_NAMES = ["cara.cardline", "Caracardline"];
 
 export function formatPageTitle(pageTitle?: string): string {
   if (!pageTitle) return SITE_TITLE;

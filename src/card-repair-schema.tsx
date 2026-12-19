@@ -1,6 +1,10 @@
 import { WHATSAPP_CHAT_URL } from "./components/WhatsAppFloat.js";
 import { edgeSeoAlreadyPresent } from "./edge-seo-present.js";
 import { zhHant } from "./locale/zh-Hant.js";
+import {
+  buildOrganizationJsonLd,
+  organizationIdRef,
+} from "./organization-schema.js";
 import { BRAND_NAME, SITE_ORIGIN, type JsonLd } from "./site-seo.js";
 import {
   buildMerchantReturnPolicy,
@@ -99,16 +103,17 @@ export function buildCardRepairJsonLd(
     "@type": "Service",
     "@id": `${CARD_REPAIR_URL}#service`,
     name: zhHant.cardRepairTitle,
-    alternateName: [zhHant.cardRepairTitleEn, "專業卡牌修復", "卡牌維修"],
-    description: zhHant.cardRepairIntro,
+    alternateName: [
+      zhHant.cardRepairTitleEn,
+      "專業卡牌修復",
+      "卡牌維修",
+      "PTCG 卡牌修復",
+    ],
+    description: zhHant.cardRepairSchemaDescription,
     url: CARD_REPAIR_URL,
-    serviceType: zhHant.cardRepairTitleEn,
+    serviceType: "PTCG 卡牌修復",
     image: images,
-    provider: {
-      "@type": "Organization",
-      name: BRAND_NAME,
-      url: SITE_ORIGIN,
-    },
+    provider: organizationIdRef(),
     areaServed: {
       "@type": "AdministrativeArea",
       name: "Hong Kong",
@@ -123,6 +128,7 @@ export function buildCardRepairJsonLd(
         "@type": "PriceSpecification",
         minPrice: "300.00",
         priceCurrency: "HKD",
+        description: zhHant.cardRepairPriceSpecDescription,
       },
       availability: "https://schema.org/InStock",
       hasMerchantReturnPolicy: merchantReturnPolicyRef(),
@@ -144,6 +150,7 @@ export function buildCardRepairJsonLd(
   const graph: JsonLd[] = [
     buildMerchantReturnPolicy(),
     buildOfferShippingDetails(),
+    buildOrganizationJsonLd(),
     buildBreadcrumbJsonLd(),
     service,
     buildFaqPageJsonLd(),

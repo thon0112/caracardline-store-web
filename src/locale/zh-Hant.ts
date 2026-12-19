@@ -31,6 +31,9 @@ export const zhHant = {
   /** Threads @cara.cardline — opens in a new tab */
   navThreadsAria: "Threads：開啟 Caracardline 官方帳號（新視窗）",
   navThreads: "Threads",
+  /** Carousell @cara.cardline — opens in a new tab */
+  navCarousellAria: "Carousell：開啟卡拉卡LINE 官方帳號（新視窗）",
+  navCarousell: "Carousell",
   navMenuOpen: "開啟選單",
   navMenuClose: "關閉選單",
   navDrawerAria: "網站選單",
@@ -147,6 +150,10 @@ export const zhHant = {
     "卡拉卡LINE 香港專業卡牌維修（Hong Kong card repair）：PTCG／寶可夢卡摺痕、壓痕、白邊、刮傷。HK$300 起，約 14–21 個工作日，可面交或順豐。",
   cardRepairIntro:
     "卡拉卡LINE 在香港提供專業卡牌維修，處理 Pokémon TCG（PTCG）及其他收藏卡的摺痕、壓痕、白邊、白點、刮傷與邊角損傷。修復費用 HK$300 起，一般需時 14–21 個工作日，可面交或順豐郵寄。實際效果視卡況而定，報價前請 WhatsApp 附上正反面清晰照片。",
+  cardRepairSchemaDescription:
+    "香港專業卡牌維修：處理 PTCG 及其他卡牌的壓痕、摺痕、邊角損傷、白邊／白點、刮傷／劃痕與狗咬邊。舊卡及其他主流卡牌可先評估。補色屬加工類處理，白點範圍太大或太深時未必建議；送評前會先評估是否適合。修復費用 HK$300 起，視乎修復項目及卡牌價值調整，需時約 14–21 個工作日。請先 WhatsApp 附上卡牌正反面清晰照片評估，確認報價後可面交或順豐寄送。修復屬不可逆處理，不保證達到特定鑑定分數。",
+  cardRepairPriceSpecDescription:
+    "修復費用 HK$300 起，視乎修復項目及卡牌價值調整，需時約 14–21 個工作日。",
   cardRepairLede:
     "以下展示部分修復前後對比案例（Before / After）。每張卡的受損程度與材質不同，實際效果以評估為準；如需報價與流程，請 WhatsApp 聯絡我們。",
   cardRepairFaqTitle: "常見問題",

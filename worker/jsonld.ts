@@ -1,5 +1,7 @@
 import {
+  BRAND_ALTERNATE_NAMES,
   BRAND_NAME,
+  CAROUSELL_URL,
   DEFAULT_OG_IMAGE,
   INSTAGRAM_URL,
   SITE_DESCRIPTION,
@@ -84,11 +86,17 @@ export function buildOrganizationJsonLd(): JsonLd {
     "@type": "Organization",
     "@id": ORGANIZATION_ID,
     name: BRAND_NAME,
+    alternateName: [...BRAND_ALTERNATE_NAMES],
     url: SITE_ORIGIN,
     logo: SITE_LOGO_URL,
     image: DEFAULT_OG_IMAGE,
     description: SITE_DESCRIPTION,
-    sameAs: [INSTAGRAM_URL, THREADS_URL],
+    areaServed: {
+      "@type": "Country",
+      name: "Hong Kong",
+      alternateName: "香港",
+    },
+    sameAs: [INSTAGRAM_URL, THREADS_URL, CAROUSELL_URL],
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "customer service",
@@ -171,6 +179,10 @@ export const CARD_REPAIR_META_DESCRIPTION =
   "卡拉卡LINE 香港專業卡牌維修（Hong Kong card repair）：PTCG／寶可夢卡摺痕、壓痕、白邊、刮傷。HK$300 起，約 14–21 個工作日，可面交或順豐。";
 export const CARD_REPAIR_INTRO =
   "卡拉卡LINE 在香港提供專業卡牌維修（Hong Kong card repair），處理 Pokémon TCG（PTCG）及其他收藏卡的摺痕、壓痕、白邊、白點、刮傷與邊角損傷。修復費用 HK$300 起，一般需時 14–21 個工作日，可面交或順豐郵寄。實際效果視卡況而定，報價前請 WhatsApp 附上正反面清晰照片。";
+export const CARD_REPAIR_SCHEMA_DESCRIPTION =
+  "香港專業卡牌維修：處理 PTCG 及其他卡牌的壓痕、摺痕、邊角損傷、白邊／白點、刮傷／劃痕與狗咬邊。舊卡及其他主流卡牌可先評估。補色屬加工類處理，白點範圍太大或太深時未必建議；送評前會先評估是否適合。修復費用 HK$300 起，視乎修復項目及卡牌價值調整，需時約 14–21 個工作日。請先 WhatsApp 附上卡牌正反面清晰照片評估，確認報價後可面交或順豐寄送。修復屬不可逆處理，不保證達到特定鑑定分數。";
+export const CARD_REPAIR_PRICE_SPEC_DESCRIPTION =
+  "修復費用 HK$300 起，視乎修復項目及卡牌價值調整，需時約 14–21 個工作日。";
 
 export const CARD_REPAIR_FAQS: { q: string; a: string }[] = [
   {
@@ -210,6 +222,7 @@ export function buildCardRepairJsonLd(): JsonLd {
     "@graph": [
       buildMerchantReturnPolicy(),
       buildOfferShippingDetails(),
+      buildOrganizationJsonLd(),
       {
         "@type": "BreadcrumbList",
         itemListElement: [
@@ -237,15 +250,16 @@ export function buildCardRepairJsonLd(): JsonLd {
         "@type": "Service",
         "@id": `${url}#service`,
         name: CARD_REPAIR_NAME,
-        alternateName: [CARD_REPAIR_NAME_EN, "專業卡牌修復", "卡牌維修"],
-        description: CARD_REPAIR_INTRO,
+        alternateName: [
+          CARD_REPAIR_NAME_EN,
+          "專業卡牌修復",
+          "卡牌維修",
+          "PTCG 卡牌修復",
+        ],
+        description: CARD_REPAIR_SCHEMA_DESCRIPTION,
         url,
-        serviceType: CARD_REPAIR_NAME_EN,
-        provider: {
-          "@type": "Organization",
-          name: BRAND_NAME,
-          url: SITE_ORIGIN,
-        },
+        serviceType: "PTCG 卡牌修復",
+        provider: { "@id": ORGANIZATION_ID },
         areaServed: {
           "@type": "AdministrativeArea",
           name: "Hong Kong",
@@ -260,6 +274,7 @@ export function buildCardRepairJsonLd(): JsonLd {
             "@type": "PriceSpecification",
             minPrice: "300.00",
             priceCurrency: "HKD",
+            description: CARD_REPAIR_PRICE_SPEC_DESCRIPTION,
           },
           availability: "https://schema.org/InStock",
           hasMerchantReturnPolicy: { "@id": RETURN_ID },
