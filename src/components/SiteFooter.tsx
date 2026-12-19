@@ -2,11 +2,7 @@ import { Link } from "wouter";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faInstagram, faThreads } from "@fortawesome/free-brands-svg-icons";
 import { zhHant } from "../locale/zh-Hant.js";
-import {
-  CAROUSELL_URL,
-  INSTAGRAM_URL,
-  THREADS_URL,
-} from "../site-seo.js";
+import { INSTAGRAM_URL, THREADS_URL } from "../site-seo.js";
 import { WHATSAPP_CHAT_URL } from "./WhatsAppFloat.js";
 
 export function SiteFooter() {
@@ -100,17 +96,6 @@ export function SiteFooter() {
               style={{ fontSize: 20, width: "1em", height: "1em", display: "block" }}
               aria-hidden
             />
-          </a>
-
-          <a
-            href={CAROUSELL_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="cursor-pointer text-[0.78rem] uppercase tracking-[0.14em] text-[var(--muted)] no-underline select-none caret-transparent transition-colors duration-200 hover:text-[var(--accent)]"
-            aria-label={zhHant.navCarousellAria}
-            title={zhHant.navCarousell}
-          >
-            {zhHant.navCarousell}
           </a>
         </nav>
       </div>

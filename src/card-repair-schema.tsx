@@ -81,7 +81,7 @@ function buildFaqPageJsonLd(): JsonLd {
     "@type": "FAQPage",
     "@id": `${CARD_REPAIR_URL}#faq`,
     url: CARD_REPAIR_URL,
-    inLanguage: ["zh-Hant", "en"],
+    inLanguage: "zh-Hant",
     mainEntity: zhHant.cardRepairFaqs.map((item) => ({
       "@type": "Question",
       name: item.q,
