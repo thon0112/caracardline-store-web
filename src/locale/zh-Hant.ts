@@ -322,6 +322,9 @@ export const zhHant = {
   loadingPage: "載入中…",
   loadMore: "載入更多",
   addToCart: "加入購物車",
+  buyNow: "立即購買",
+  buyingNow: "處理中…",
+  errBuyNowFailed: "無法立即購買",
   soldOutBadge: "售罄",
   newBadge: "新品",
   soldOutAddDisabled: "此商品已售罄。",
@@ -363,6 +366,7 @@ export const zhHant = {
     `已選號碼（${nums.length}）：${nums.map((n) => String(n).padStart(2, "0")).join("、")}`,
   productPoolSelectRequired: "請至少選擇一個福袋號碼。",
   productPoolAddToCartMany: (n: number) => `加入購物車（${n} 個號碼）`,
+  productPoolBuyNowMany: (n: number) => `立即購買（${n} 個號碼）`,
   productPoolAddMultiSuccess: (n: number) =>
     `已將 ${n} 個號碼加入購物車。`,
   productPoolAddPartialSuccess: (added: number, tried: number) =>
@@ -473,8 +477,6 @@ export const zhHant = {
   accountDefaultShippingSavedToast: "已儲存預設收件地址。",
   accountDefaultShippingSaveError:
     "無法儲存預設地址，請檢查欄位是否符合要求。",
-  checkoutLede:
-    "目前僅送香港。可選擇順豐自提或填寫完整收件地址；請填寫收件人資訊。送出訂單後即可於訂單頁查看轉帳與付款指示。",
   checkoutOrderPreview: "訂單預覽",
   checkoutEmail: "電郵（必填）",
   checkoutEmailMismatchAccount:
@@ -488,8 +490,7 @@ export const zhHant = {
   checkoutShipMethod: "收貨方式",
   checkoutShipModeSf: "順豐自提",
   checkoutShipModeManual: "填寫地址",
-  checkoutShipModeHint:
-    "順豐模式會將您選擇的自提點寫入訂單地址欄位，方便出貨對單；您亦可改為手動輸入完整收件地址。",
+  checkoutShipModeHint: "目前僅送香港。可選擇順豐自提或填寫完整收件地址",
   fpsIdCopiedToast: "已複製 FPS ID。",
   fpsIdCopyFailedToast: "無法複製，請手動選取或長按複製。",
   checkoutSfSearchLabel: "搜尋順豐自提點",
@@ -510,15 +511,14 @@ export const zhHant = {
   checkoutShipCountry: "國家／地區（必填）",
   /** Shown in readonly country field; API still uses ISO code HK. */
   checkoutShipCountryHongKongDisplay: "香港（HK）",
-  checkoutFpsNote:
-    "送出後訂單即成立，請依訂單頁指示以 FPS 轉帳；款項核對後我們會處理出貨。",
+  checkoutPaymentMethod: "付款方式",
   /** Shown when signed in — prefilled fields can come from `/account`. */
   checkoutSavedAddressHint:
     "已登入：若曾在「我的帳戶」儲存預設收件地址，姓名／電話與詳細地址將自動填入（仍可修改）。",
   checkoutSubmit: "建立訂單",
   checkoutSubmitting: "建立中…",
   checkoutPlaceFailed: "無法建立訂單",
-  backToCart: "返回購物車",
+  backToProduct: "返回商品",
 
   orderTitle: "訂單",
   trackOrderTitle: "查詢訂單狀態",

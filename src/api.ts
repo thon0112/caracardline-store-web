@@ -196,14 +196,16 @@ export async function fetchCatalogItem(slugOrId: string): Promise<CatalogListIte
   return res.json() as Promise<CatalogListItem>;
 }
 
-export async function createCart(): Promise<{ cartId: string }> {
+export async function createCart(opts?: {
+  buyNow?: boolean;
+}): Promise<{ cartId: string }> {
   const path = "/api/carts";
   const url = apiPath(path);
   logApi("POST", url);
   const res = await fetchApi(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: "{}",
+    body: JSON.stringify(opts?.buyNow ? { buyNow: true } : {}),
   });
   await throwIfNotOk(res);
   return res.json() as Promise<{ cartId: string }>;

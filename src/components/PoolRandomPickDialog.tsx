@@ -42,6 +42,7 @@ export function PoolRandomPickDialog({
   adding,
   onClose,
   onAddToCart,
+  onBuyNow,
 }: {
   open: boolean;
   poolSize: number;
@@ -50,6 +51,7 @@ export function PoolRandomPickDialog({
   adding: boolean;
   onClose: () => void;
   onAddToCart: (poolNumber: number) => void | Promise<void>;
+  onBuyNow?: (poolNumber: number) => void | Promise<void>;
 }) {
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -285,10 +287,27 @@ export function PoolRandomPickDialog({
           )}
 
           <div className="mt-6 flex flex-col gap-2.5">
+            {onBuyNow ? (
+              <button
+                type="button"
+                disabled={!canAdd}
+                className="inline-flex w-full cursor-pointer items-center justify-center rounded-lg border border-[var(--accent)] bg-[var(--accent)] px-4 py-3.5 text-base font-semibold tracking-[0.14em] text-[#222222] hover:bg-[#d4b57d] disabled:cursor-not-allowed disabled:opacity-45"
+                onClick={() => {
+                  if (pickedNumber == null) return;
+                  void onBuyNow(pickedNumber);
+                }}
+              >
+                {adding ? zhHant.buyingNow : zhHant.buyNow}
+              </button>
+            ) : null}
             <button
               type="button"
               disabled={!canAdd}
-              className="inline-flex w-full cursor-pointer items-center justify-center rounded-lg border border-[var(--accent)] bg-[var(--accent)] px-4 py-3.5 text-base font-semibold tracking-[0.14em] text-[#222222] hover:bg-[#d4b57d] disabled:cursor-not-allowed disabled:opacity-45"
+              className={
+                onBuyNow
+                  ? "inline-flex w-full cursor-pointer items-center justify-center rounded-lg border border-[var(--accent)] bg-transparent px-4 py-3.5 text-base font-semibold tracking-[0.14em] text-[var(--accent)] hover:bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] disabled:cursor-not-allowed disabled:opacity-45"
+                  : "inline-flex w-full cursor-pointer items-center justify-center rounded-lg border border-[var(--accent)] bg-[var(--accent)] px-4 py-3.5 text-base font-semibold tracking-[0.14em] text-[#222222] hover:bg-[#d4b57d] disabled:cursor-not-allowed disabled:opacity-45"
+              }
               onClick={() => {
                 if (pickedNumber == null) return;
                 void onAddToCart(pickedNumber);

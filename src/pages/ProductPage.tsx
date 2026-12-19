@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { faDice } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import useEmblaCarousel from "embla-carousel-react";
-import { Link, useParams } from "wouter";
+import { Link, useLocation, useParams } from "wouter";
 import {
   addCartItem,
   createCart,
@@ -36,6 +36,7 @@ import {
 import { ProductDescription } from "../components/ProductDescription.js";
 import { ProductPrice } from "../components/ProductPrice.js";
 import { ReleaseCountdown } from "../components/ReleaseCountdown.js";
+import { startBuyNowCheckout } from "../buy-now-checkout.js";
 import { tryToastBadRequest } from "../notify-bad-request.js";
 import { TOAST_DURATION_SHORT_MS, useToast } from "../toast-context.js";
 import { isCardPoolEnabled } from "../store-config.js";
@@ -174,7 +175,12 @@ function ProductImageGallery({
           aria-label={zhHant.productImageOpenLightboxAria}
           onClick={() => openLightbox()}
         >
-          <div className="relative isolate flex min-h-[280px] items-center justify-center md:min-h-[320px]">
+          <div
+            className={cn(
+              "relative isolate flex items-center justify-center md:min-h-[320px]",
+              type === "card_pool" ? "max-md:min-h-0" : "min-h-[280px]",
+            )}
+          >
             {type === "booster_box" ? (
               <img
                 src={src}
@@ -187,7 +193,12 @@ function ProductImageGallery({
                 src={src}
                 alt={imageAlt}
                 draggable={false}
-                className="mx-auto block max-h-[350px] min-h-[260px] w-full max-w-full select-none object-contain md:max-h-[500px] md:min-h-[300px]"
+                className={cn(
+                  "mx-auto block w-full max-w-full select-none object-contain md:max-h-[500px] md:min-h-[300px]",
+                  type === "card_pool"
+                    ? "max-md:h-auto max-md:max-h-none max-md:min-h-0"
+                    : "max-h-[350px] min-h-[260px]",
+                )}
               />
             )}
           </div>
@@ -426,7 +437,9 @@ export function ProductPage() {
   > | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [, setLocation] = useLocation();
   const [adding, setAdding] = useState(false);
+  const [buying, setBuying] = useState(false);
   /** Sorted unique pool numbers (multi-select). */
   const [selectedPoolNumbers, setSelectedPoolNumbers] = useState<number[]>([]);
   const [quantity, setQuantity] = useState(1);
@@ -503,7 +516,68 @@ export function ProductPage() {
     });
   }
 
-  async function addToCart(opts?: { poolNumbers?: number[] }): Promise<boolean> {
+  async function addLinesToCart(
+    cid: string,
+    opts?: { poolNumbers?: number[] },
+  ): Promise<{ ok: boolean; added: number[] }> {
+    if (!data) return { ok: false, added: [] };
+    const isCardPool = data.productType === "card_pool" && data.pool != null;
+    const poolSelection = opts?.poolNumbers ?? selectedPoolNumbers;
+    if (!isCardPool) {
+      const qty = showProductQtySelector(data) ? quantity : 1;
+      await addCartItem(cid, {
+        productId: data.productId,
+        quantity: qty,
+      });
+      return { ok: true, added: [] };
+    }
+
+    const toAdd = [...poolSelection];
+    const added: number[] = [];
+    let stoppedOnConflict = false;
+    for (const poolNumber of toAdd) {
+      try {
+        await addCartItem(cid, {
+          productId: data.productId,
+          quantity: 1,
+          poolNumber,
+        });
+        added.push(poolNumber);
+      } catch (e) {
+        if (isApiError(e) && (e.status === 409 || e.status === 400)) {
+          stoppedOnConflict = true;
+          if (!tryToastBadRequest(e, showToast)) {
+            showToast(e.message, TOAST_DURATION_SHORT_MS);
+          }
+          break;
+        }
+        throw e;
+      }
+    }
+
+    if (added.length === toAdd.length) {
+      return { ok: true, added };
+    }
+    if (added.length > 0) {
+      showToast(
+        zhHant.productPoolAddPartialSuccess(added.length, toAdd.length),
+        TOAST_DURATION_SHORT_MS,
+      );
+      setSelectedPoolNumbers((prev) => prev.filter((n) => !added.includes(n)));
+    }
+    if (stoppedOnConflict || added.length < toAdd.length) {
+      const seg = (slug && slug.trim()) || data.slug || data.productId;
+      try {
+        const row = await fetchCatalogItem(seg);
+        setData(row);
+      } catch {
+        /* ignore refresh failure */
+      }
+    }
+    return { ok: false, added };
+  }
+
+  function canPurchaseSelection(opts?: { poolNumbers?: number[] }): boolean {
     if (!data) return false;
     if (data.askForPrice) return false;
     if (!isCatalogItemReleased(data)) {
@@ -516,79 +590,32 @@ export function ProductPage() {
       showToast(zhHant.productPoolSelectRequired, TOAST_DURATION_SHORT_MS);
       return false;
     }
+    return true;
+  }
+
+  async function addToCart(opts?: { poolNumbers?: number[] }): Promise<boolean> {
+    if (!canPurchaseSelection(opts) || !data) return false;
+    const isCardPool = data.productType === "card_pool" && data.pool != null;
     try {
       setAdding(true);
       const cid = await ensureCart();
+      const result = await addLinesToCart(cid, opts);
+      await refreshCart();
+      if (!result.ok) return false;
       if (!isCardPool) {
-        const qty = showProductQtySelector(data) ? quantity : 1;
-        await addCartItem(cid, {
-          productId: data.productId,
-          quantity: qty,
-        });
-        await refreshCart();
         showToast(zhHant.addToCartSuccess, TOAST_DURATION_SHORT_MS);
         return true;
       }
-
-      const toAdd = [...poolSelection];
-      const added: number[] = [];
-      let stoppedOnConflict = false;
-      for (const poolNumber of toAdd) {
-        try {
-          await addCartItem(cid, {
-            productId: data.productId,
-            quantity: 1,
-            poolNumber,
-          });
-          added.push(poolNumber);
-        } catch (e) {
-          if (isApiError(e) && (e.status === 409 || e.status === 400)) {
-            stoppedOnConflict = true;
-            if (!tryToastBadRequest(e, showToast)) {
-              showToast(e.message, TOAST_DURATION_SHORT_MS);
-            }
-            break;
-          }
-          throw e;
-        }
-      }
-
-      await refreshCart();
-
-      if (added.length === toAdd.length) {
-        showToast(
-          added.length > 1
-            ? zhHant.productPoolAddMultiSuccess(added.length)
-            : zhHant.addToCartSuccess,
-          TOAST_DURATION_SHORT_MS,
-        );
-        setSelectedPoolNumbers((prev) =>
-          opts?.poolNumbers
-            ? prev.filter((n) => !added.includes(n))
-            : [],
-        );
-        return true;
-      }
-      if (added.length > 0) {
-        showToast(
-          zhHant.productPoolAddPartialSuccess(added.length, toAdd.length),
-          TOAST_DURATION_SHORT_MS,
-        );
-        setSelectedPoolNumbers((prev) =>
-          prev.filter((n) => !added.includes(n)),
-        );
-      }
-
-      if (stoppedOnConflict || added.length < toAdd.length) {
-        const seg = (slug && slug.trim()) || data.slug || data.productId;
-        try {
-          const row = await fetchCatalogItem(seg);
-          setData(row);
-        } catch {
-          /* ignore refresh failure */
-        }
-      }
-      return false;
+      showToast(
+        result.added.length > 1
+          ? zhHant.productPoolAddMultiSuccess(result.added.length)
+          : zhHant.addToCartSuccess,
+        TOAST_DURATION_SHORT_MS,
+      );
+      setSelectedPoolNumbers((prev) =>
+        opts?.poolNumbers ? prev.filter((n) => !result.added.includes(n)) : [],
+      );
+      return true;
     } catch (e) {
       if (!tryToastBadRequest(e, showToast)) {
         setErr(e instanceof Error ? e.message : zhHant.errAddFailed);
@@ -596,6 +623,33 @@ export function ProductPage() {
       return false;
     } finally {
       setAdding(false);
+    }
+  }
+
+  async function buyNow(opts?: { poolNumbers?: number[] }): Promise<boolean> {
+    if (!canPurchaseSelection(opts) || !data) return false;
+    try {
+      setBuying(true);
+      const { cartId: buyNowCartId } = await createCart({ buyNow: true });
+      const result = await addLinesToCart(buyNowCartId, opts);
+      if (!result.ok) {
+        await refreshCart();
+        return false;
+      }
+      const returnPath =
+        slug && slug.trim()
+          ? `/item/${encodeURIComponent(slug.trim())}`
+          : `/item/${encodeURIComponent(data.slug || data.productId)}`;
+      startBuyNowCheckout(buyNowCartId, returnPath);
+      setLocation("/checkout?buyNow=1");
+      return true;
+    } catch (e) {
+      if (!tryToastBadRequest(e, showToast)) {
+        setErr(e instanceof Error ? e.message : zhHant.errBuyNowFailed);
+      }
+      return false;
+    } finally {
+      setBuying(false);
     }
   }
 
@@ -650,12 +704,14 @@ export function ProductPage() {
       catalogListHref={catalogListHref}
       subtitle={subtitle}
       adding={adding}
+      buying={buying}
       quantity={quantity}
       setQuantity={setQuantity}
       selectedPoolNumbers={selectedPoolNumbers}
       poolNumbersInCart={poolNumbersInCart}
       togglePoolNumber={togglePoolNumber}
       addToCart={addToCart}
+      buyNow={buyNow}
       showToast={showToast}
     />
   );
@@ -740,24 +796,28 @@ function ProductPageBody({
   catalogListHref,
   subtitle,
   adding,
+  buying,
   quantity,
   setQuantity,
   selectedPoolNumbers,
   poolNumbersInCart,
   togglePoolNumber,
   addToCart,
+  buyNow,
   showToast,
 }: {
   data: NonNullable<Awaited<ReturnType<typeof fetchCatalogItem>>>;
   catalogListHref: string;
   subtitle: string;
   adding: boolean;
+  buying: boolean;
   quantity: number;
   setQuantity: (n: number) => void;
   selectedPoolNumbers: number[];
   poolNumbersInCart: Set<number>;
   togglePoolNumber: (n: number) => void;
   addToCart: (opts?: { poolNumbers?: number[] }) => Promise<boolean>;
+  buyNow: (opts?: { poolNumbers?: number[] }) => Promise<boolean>;
   showToast: (message: string, durationMs?: number) => void;
 }) {
   const [randomPickOpen, setRandomPickOpen] = useState(false);
@@ -771,6 +831,7 @@ function ProductPageBody({
   const showQtySelector = showProductQtySelector(data);
   const psaHref = data.psaId ? psaCertUrl(data.psaId) : null;
   const maxPurchaseQty = catalogMaxPurchaseQty(data, quantity);
+  const purchaseBusy = adding || buying;
   const soldNumbers = new Set(data.pool?.soldNumbers ?? []);
   const allNumbers = isCardPool
     ? Array.from({ length: data.pool!.poolSize }, (_, i) => i + 1)
@@ -988,7 +1049,7 @@ function ProductPageBody({
             <ProductQtySelector
               value={quantity}
               max={maxPurchaseQty}
-              disabled={adding}
+              disabled={purchaseBusy}
               onChange={setQuantity}
             />
           )}
@@ -999,27 +1060,50 @@ function ProductPageBody({
               className="mb-4 mt-3"
             />
           ) : notYetReleased ? null : (
-          <button
-            type="button"
-            className="mb-4 mt-3 inline-flex w-full cursor-pointer items-center justify-center rounded-lg border border-[var(--accent)] bg-[var(--accent)] px-4 py-3.5 text-base font-semibold tracking-[0.14em] text-[#222222] hover:bg-[#d4b57d] disabled:cursor-not-allowed disabled:opacity-50 md:w-auto md:min-w-[12rem]"
-            disabled={
-              adding ||
-              data.soldOut ||
-              (isCardPool && selectedPoolNumbers.length === 0)
-            }
-            title={data.soldOut ? zhHant.soldOutAddDisabled : undefined}
-            onClick={() => {
-              void addToCart();
-            }}
-          >
-            {adding
-              ? zhHant.adding
-              : data.soldOut
-                ? zhHant.soldOutBadge
-                : isCardPool && selectedPoolNumbers.length > 1
-                  ? zhHant.productPoolAddToCartMany(selectedPoolNumbers.length)
-                  : zhHant.addToCart}
-          </button>
+          <div className="mb-4 mt-3 flex w-full flex-col gap-2 md:w-auto md:flex-row">
+            <button
+              type="button"
+              className="inline-flex w-full cursor-pointer items-center justify-center rounded-lg border border-[var(--accent)] bg-[var(--accent)] px-4 py-3.5 text-base font-semibold tracking-[0.14em] text-[#222222] hover:bg-[#d4b57d] disabled:cursor-not-allowed disabled:opacity-50 md:w-auto md:min-w-[12rem]"
+              disabled={
+                purchaseBusy ||
+                data.soldOut ||
+                (isCardPool && selectedPoolNumbers.length === 0)
+              }
+              title={data.soldOut ? zhHant.soldOutAddDisabled : undefined}
+              onClick={() => {
+                void buyNow();
+              }}
+            >
+              {buying
+                ? zhHant.buyingNow
+                : data.soldOut
+                  ? zhHant.soldOutBadge
+                  : isCardPool && selectedPoolNumbers.length > 1
+                    ? zhHant.productPoolBuyNowMany(selectedPoolNumbers.length)
+                    : zhHant.buyNow}
+            </button>
+            <button
+              type="button"
+              className="inline-flex w-full cursor-pointer items-center justify-center rounded-lg border border-[var(--accent)] bg-transparent px-4 py-3.5 text-base font-semibold tracking-[0.14em] text-[var(--accent)] hover:bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] disabled:cursor-not-allowed disabled:opacity-50 md:w-auto md:min-w-[12rem]"
+              disabled={
+                purchaseBusy ||
+                data.soldOut ||
+                (isCardPool && selectedPoolNumbers.length === 0)
+              }
+              title={data.soldOut ? zhHant.soldOutAddDisabled : undefined}
+              onClick={() => {
+                void addToCart();
+              }}
+            >
+              {adding
+                ? zhHant.adding
+                : data.soldOut
+                  ? zhHant.soldOutBadge
+                  : isCardPool && selectedPoolNumbers.length > 1
+                    ? zhHant.productPoolAddToCartMany(selectedPoolNumbers.length)
+                    : zhHant.addToCart}
+            </button>
+          </div>
           )}
         </div>
       </div>
@@ -1030,10 +1114,14 @@ function ProductPageBody({
           poolSize={data.pool.poolSize}
           soldNumbers={soldNumbers}
           inCartNumbers={poolNumbersInCart}
-          adding={adding}
+          adding={purchaseBusy}
           onClose={() => setRandomPickOpen(false)}
           onAddToCart={async (poolNumber) => {
             const ok = await addToCart({ poolNumbers: [poolNumber] });
+            if (ok) setRandomPickOpen(false);
+          }}
+          onBuyNow={async (poolNumber) => {
+            const ok = await buyNow({ poolNumbers: [poolNumber] });
             if (ok) setRandomPickOpen(false);
           }}
         />

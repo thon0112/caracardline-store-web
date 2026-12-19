@@ -1,7 +1,19 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Link, useLocation } from "wouter";
+import { Link, useLocation, useSearch } from "wouter";
 import { cn } from "../cn.js";
-import { isApiError, placeOrder, type PlaceOrderBody } from "../api.js";
+import {
+  fetchCart,
+  isApiError,
+  isNotFoundError,
+  placeOrder,
+  type CartLine,
+  type PlaceOrderBody,
+} from "../api.js";
+import {
+  clearBuyNowCheckout,
+  isBuyNowSearch,
+  readBuyNowCheckout,
+} from "../buy-now-checkout.js";
 import { cartHasTakenPoolNumbers } from "../cart-pool-conflict.js";
 import { displayTitle } from "../catalog-helpers.js";
 import { useAuth } from "../auth-context.js";
@@ -16,6 +28,10 @@ import { PageLoadingSkeleton } from "../components/PageLoadingSkeleton.js";
 import { PAGE_META } from "../page-meta.js";
 import { SfOutletPicker } from "../components/SfOutletPicker.js";
 import { tryToastBadRequest } from "../notify-bad-request.js";
+import {
+  rememberOrderPaymentMethod,
+  type StorePaymentMethod,
+} from "../payment-method.js";
 import { sfOutletToShipAddress, type SfOutlet } from "../sf-outlet.js";
 import { useToast } from "../toast-context.js";
 
@@ -25,24 +41,89 @@ const SHIP_LOCALITY_HK = "香港";
 
 type ShipMode = "sf" | "manual";
 
+function checkoutToggleClass(selected: boolean) {
+  return cn(
+    "inline-flex min-w-[12rem] flex-1 cursor-pointer items-center justify-center gap-2 rounded-md border px-[0.65rem] py-[0.55rem] font-inherit text-[0.9375rem] font-semibold leading-snug transition-colors duration-150",
+    selected
+      ? "border-[var(--accent)] bg-[var(--accent)] text-[#222222] hover:bg-[#d4b57d] hover:text-[#222222]"
+      : "border-[var(--border)] bg-[var(--card)] text-[var(--fg)] hover:border-[color-mix(in_srgb,var(--accent)_38%,var(--border))] hover:text-[var(--accent)]",
+  );
+}
+
 export function CheckoutPage() {
   useDocumentMeta(PAGE_META.checkout);
   const { showToast } = useToast();
   const [, setLocation] = useLocation();
+  const search = useSearch();
+  const buyNowCheckout = isBuyNowSearch(search);
   const { user } = useAuth();
-  const {
-    cartId,
-    lines,
-    subtotal,
-    discountTotal,
-    totalDue,
-    couponCapExhausted,
-    loading,
-    error,
-    refreshCart,
-  } = useCart();
+  const persistentCart = useCart();
+  const [buyNowCartId, setBuyNowCartId] = useState<string | null>(null);
+  const [buyNowReturnPath, setBuyNowReturnPath] = useState("/");
+  const [buyNowLines, setBuyNowLines] = useState<CartLine[]>([]);
+  const [buyNowSubtotal, setBuyNowSubtotal] = useState(0);
+  const [buyNowDiscountTotal, setBuyNowDiscountTotal] = useState(0);
+  const [buyNowTotalDue, setBuyNowTotalDue] = useState(0);
+  const [buyNowCouponCapExhausted, setBuyNowCouponCapExhausted] = useState(false);
+  const [buyNowLoading, setBuyNowLoading] = useState(buyNowCheckout);
+  const [buyNowError, setBuyNowError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [formErr, setFormErr] = useState<string | null>(null);
+
+  const cartId = buyNowCheckout ? buyNowCartId : persistentCart.cartId;
+  const lines = buyNowCheckout ? buyNowLines : persistentCart.lines;
+  const subtotal = buyNowCheckout ? buyNowSubtotal : persistentCart.subtotal;
+  const discountTotal = buyNowCheckout
+    ? buyNowDiscountTotal
+    : persistentCart.discountTotal;
+  const totalDue = buyNowCheckout ? buyNowTotalDue : persistentCart.totalDue;
+  const couponCapExhausted = buyNowCheckout
+    ? buyNowCouponCapExhausted
+    : persistentCart.couponCapExhausted;
+  const loading = buyNowCheckout ? buyNowLoading : persistentCart.loading;
+  const error = buyNowCheckout ? buyNowError : persistentCart.error;
+  const checkoutExitHref = buyNowCheckout ? buyNowReturnPath : "/cart";
+
+  async function refreshCheckoutCart(opts?: { silent?: boolean }) {
+    if (!buyNowCheckout) {
+      await persistentCart.refreshCart(opts);
+      return;
+    }
+    const session = readBuyNowCheckout();
+    if (!session) {
+      setBuyNowCartId(null);
+      setBuyNowLines([]);
+      setBuyNowLoading(false);
+      return;
+    }
+    setBuyNowCartId(session.cartId);
+    setBuyNowReturnPath(session.returnPath);
+    if (!opts?.silent) setBuyNowLoading(true);
+    setBuyNowError(null);
+    try {
+      const data = await fetchCart(session.cartId);
+      setBuyNowLines(data.items);
+      setBuyNowSubtotal(data.pricing.merchandiseSubtotal);
+      setBuyNowDiscountTotal(data.pricing.discountTotal);
+      setBuyNowTotalDue(data.pricing.totalDue);
+      setBuyNowCouponCapExhausted(data.pricing.couponCapExhausted ?? false);
+    } catch (e) {
+      if (isNotFoundError(e)) {
+        clearBuyNowCheckout();
+        setBuyNowCartId(null);
+        setBuyNowLines([]);
+        setBuyNowError(null);
+      } else if (tryToastBadRequest(e, showToast)) {
+        setBuyNowError(null);
+      } else {
+        setBuyNowError(
+          e instanceof Error ? e.message : zhHant.errCartLoadFailed,
+        );
+      }
+    } finally {
+      if (!opts?.silent) setBuyNowLoading(false);
+    }
+  }
 
   const [email, setEmail] = useState("");
   const [shipRecipientName, setShipRecipientName] = useState("");
@@ -51,17 +132,25 @@ export function CheckoutPage() {
   const [shipAddressLine2, setShipAddressLine2] = useState("");
   const [shipMode, setShipMode] = useState<ShipMode>("sf");
   const [sfOutlet, setSfOutlet] = useState<SfOutlet | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState<StorePaymentMethod>("fps");
+
+  useEffect(() => {
+    if (!buyNowCheckout) return;
+    void refreshCheckoutCart();
+    // Load the isolated buy-now cart when this checkout mode starts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [buyNowCheckout]);
 
   useEffect(() => {
     if (loading || error) return;
     if (!cartId || lines.length === 0) {
-      setLocation("/cart");
+      setLocation(checkoutExitHref);
       return;
     }
     if (cartHasTakenPoolNumbers(lines)) {
-      setLocation("/cart");
+      setLocation(checkoutExitHref);
     }
-  }, [loading, error, cartId, lines, setLocation]);
+  }, [loading, error, cartId, lines, setLocation, checkoutExitHref]);
 
   useEffect(() => {
     if (user?.email && email === "") {
@@ -92,7 +181,7 @@ export function CheckoutPage() {
     }
     if (cartHasTakenPoolNumbers(lines)) {
       setFormErr(zhHant.checkoutPoolNumberTakenBlocked);
-      void refreshCart({ silent: true });
+      void refreshCheckoutCart({ silent: true });
       return;
     }
     setFormErr(null);
@@ -144,8 +233,12 @@ export function CheckoutPage() {
         shipCountry: SHIP_COUNTRY_HK,
       };
       const res = await placeOrder(body);
-      await refreshCart();
-      setLocation(`/order/${res.orderId}`);
+      if (buyNowCheckout) clearBuyNowCheckout();
+      rememberOrderPaymentMethod(res.orderId, paymentMethod);
+      await persistentCart.refreshCart();
+      setLocation(
+        `/order/${encodeURIComponent(res.orderId)}?pay=${paymentMethod}`,
+      );
     } catch (err) {
       if (tryToastBadRequest(err, showToast)) {
         /* toast shown */
@@ -157,7 +250,7 @@ export function CheckoutPage() {
         setFormErr(zhHant.apiErrorCartNotFound);
       } else if (isApiError(err) && err.status === 409) {
         /* Worker uses 409 for pool conflicts and coupon cap; map body like 400. */
-        void refreshCart({ silent: true });
+        void refreshCheckoutCart({ silent: true });
         setFormErr(toastTextForBadRequest(err.message));
       } else if (isApiError(err) && err.status === 400) {
         setFormErr(toastTextForBadRequest(err.message));
@@ -181,10 +274,10 @@ export function CheckoutPage() {
           {error}
         </p>
         <Link
-          href="/cart"
+          href={checkoutExitHref}
           className="mb-4 mt-0 inline-block cursor-pointer select-text text-[var(--muted)] no-underline [-webkit-user-select:text]"
         >
-          ← {zhHant.navCart}
+          ← {buyNowCheckout ? zhHant.backToProduct : zhHant.navCart}
         </Link>
       </div>
     );
@@ -206,14 +299,11 @@ export function CheckoutPage() {
 
   return (
     <div className="cursor-default select-none caret-transparent [-webkit-user-select:none] [&_.error]:select-text [&_a]:cursor-pointer [&_button]:cursor-pointer [&_input]:cursor-text [&_input]:select-text [&_input]:caret-auto [&_label]:cursor-pointer [&_textarea]:cursor-text [&_textarea]:select-text [&_textarea]:caret-auto">
-      <h1 className="m-0 mb-3 select-text text-[2rem] font-medium tracking-[0.03em] [-webkit-user-select:text] md:text-[2.35rem]">
+      <h1 className="m-0 mb-6 select-text text-[2rem] font-medium tracking-[0.03em] [-webkit-user-select:text] md:text-[2.35rem]">
         {zhHant.checkoutTitle}
       </h1>
-      <p className="m-0 mb-6 max-w-[42rem] select-text text-[var(--muted)] [-webkit-user-select:text]">
-        {zhHant.checkoutLede}
-      </p>
       {user ? (
-        <p className="-mt-4 mb-6 max-w-[42rem] text-sm text-[var(--muted)]">
+        <p className="-mt-2 mb-6 max-w-[42rem] text-sm text-[var(--muted)]">
           {zhHant.checkoutSavedAddressHint}
         </p>
       ) : null}
@@ -227,10 +317,10 @@ export function CheckoutPage() {
             >
               {zhHant.checkoutSoldOutBlocked}{" "}
               <Link
-                href="/cart"
+                href={checkoutExitHref}
                 className="font-semibold text-inherit underline"
               >
-                {zhHant.navCart}
+                {buyNowCheckout ? zhHant.backToProduct : zhHant.navCart}
               </Link>
             </p>
           )}
@@ -245,6 +335,46 @@ export function CheckoutPage() {
             className="grid max-w-[28rem] gap-4"
             onSubmit={(e) => void onSubmit(e)}
           >
+            <fieldset className="m-0 min-w-0 border-none p-0">
+              <legend className="mb-[0.45rem] block p-0 text-sm font-semibold">
+                {zhHant.checkoutPaymentMethod}
+              </legend>
+              <div
+                className="flex flex-wrap gap-2"
+                role="group"
+                aria-label={zhHant.checkoutPaymentMethod}
+              >
+                <button
+                  type="button"
+                  className={checkoutToggleClass(paymentMethod === "fps")}
+                  aria-pressed={paymentMethod === "fps"}
+                  onClick={() => setPaymentMethod("fps")}
+                >
+                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-white">
+                    <img
+                      src="/payment-fps.png"
+                      alt=""
+                      className="h-6 w-6 object-contain"
+                    />
+                  </span>
+                  {zhHant.orderPaymentMethodFps}
+                </button>
+                <button
+                  type="button"
+                  className={checkoutToggleClass(paymentMethod === "payme")}
+                  aria-pressed={paymentMethod === "payme"}
+                  onClick={() => setPaymentMethod("payme")}
+                >
+                  <img
+                    src="/payment-payme.png"
+                    alt=""
+                    className="h-7 w-7 shrink-0 rounded-sm object-cover"
+                  />
+                  {zhHant.orderPaymentMethodPayme}
+                </button>
+              </div>
+            </fieldset>
+
             <div className="min-w-0">
               <label className={fieldLabel} htmlFor="co-name">
                 {zhHant.checkoutShipName}
@@ -307,10 +437,7 @@ export function CheckoutPage() {
               >
                 <button
                   type="button"
-                  className={cn(
-                    "min-w-[12rem] flex-1 cursor-pointer rounded-md border border-[var(--border)] bg-[var(--card)] px-[0.65rem] py-[0.55rem] font-inherit text-[0.9375rem] font-semibold leading-snug text-[var(--fg)] transition-colors duration-150 hover:border-[color-mix(in_srgb,var(--accent)_38%,var(--border))] hover:text-[var(--accent)]",
-                    shipMode === "sf" && "bg-[var(--accent)] text-[#222222] hover:bg-[#d4b57d] hover:!text-[#222222]",
-                  )}
+                  className={checkoutToggleClass(shipMode === "sf")}
                   aria-pressed={shipMode === "sf"}
                   onClick={() => {
                     setShipMode("sf");
@@ -322,10 +449,7 @@ export function CheckoutPage() {
                 </button>
                 <button
                   type="button"
-                  className={cn(
-                    "min-w-[12rem] flex-1 cursor-pointer rounded-md border border-[var(--border)] bg-[var(--card)] px-[0.65rem] py-[0.55rem] font-inherit text-[0.9375rem] font-semibold leading-snug text-[var(--fg)] transition-colors duration-150 hover:border-[color-mix(in_srgb,var(--accent)_38%,var(--border))] hover:text-[var(--accent)]",
-                    shipMode === "manual" && "bg-[var(--accent)] text-[#222222] hover:bg-[#d4b57d] hover:!text-[#222222]",
-                  )}
+                  className={checkoutToggleClass(shipMode === "manual")}
                   aria-pressed={shipMode === "manual"}
                   onClick={() => {
                     setShipMode("manual");
@@ -395,10 +519,6 @@ export function CheckoutPage() {
                 </div>
               </>
             )}
-
-            <p className="select-text text-sm text-[var(--muted)] [-webkit-user-select:text]">
-              {zhHant.checkoutFpsNote}
-            </p>
           </form>
         </div>
 
@@ -480,15 +600,6 @@ export function CheckoutPage() {
             </button>
           </div>
         </aside>
-
-        <div className="min-w-0 min-[880px]:col-start-1 min-[880px]:row-start-2">
-          <Link
-            href="/cart"
-            className="mb-4 mt-0 inline-block cursor-pointer select-text text-[var(--muted)] no-underline [-webkit-user-select:text]"
-          >
-            ← {zhHant.backToCart}
-          </Link>
-        </div>
       </div>
     </div>
   );

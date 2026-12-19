@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "wouter";
+import { Link, useParams, useSearch } from "wouter";
 import {
   fetchOrder,
   isApiError,
@@ -18,6 +18,12 @@ import { PAGE_META } from "../page-meta.js";
 import { shortenCardTitle } from "../catalog-helpers.js";
 import { formatZhHantDeadline } from "../format-zh-hant-deadline.js";
 import { tryToastBadRequest } from "../notify-bad-request.js";
+import {
+  paymentMethodFromSearch,
+  readRememberedOrderPaymentMethod,
+  rememberOrderPaymentMethod,
+  type StorePaymentMethod,
+} from "../payment-method.js";
 import { useToast } from "../toast-context.js";
 
 /** Env overrides; otherwise bundled poster under `public/fps-payment-qr.png`. */
@@ -51,6 +57,7 @@ export function OrderPage() {
   const { showToast } = useToast();
   const params = useParams<{ orderId: string }>();
   const orderId = params.orderId ?? "";
+  const search = useSearch();
   const documentMeta = useMemo(() => {
     const trimmed = orderId.trim();
     return {
@@ -66,7 +73,24 @@ export function OrderPage() {
   const [loadErr, setLoadErr] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [paymentBusy, setPaymentBusy] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState<"fps" | "payme">("fps");
+  const [paymentMethod, setPaymentMethod] = useState<StorePaymentMethod>(
+    () =>
+      paymentMethodFromSearch(search) ??
+      readRememberedOrderPaymentMethod(orderId) ??
+      "fps",
+  );
+
+  useEffect(() => {
+    const next =
+      paymentMethodFromSearch(search) ??
+      readRememberedOrderPaymentMethod(orderId);
+    if (next) setPaymentMethod(next);
+  }, [orderId, search]);
+
+  function selectPaymentMethod(method: StorePaymentMethod) {
+    setPaymentMethod(method);
+    if (orderId) rememberOrderPaymentMethod(orderId, method);
+  }
 
   const load = useCallback(async () => {
     if (!orderId) {
@@ -349,7 +373,7 @@ export function OrderPage() {
                         name="order-payment-method"
                         value="fps"
                         checked={paymentMethod === "fps"}
-                        onChange={() => setPaymentMethod("fps")}
+                        onChange={() => selectPaymentMethod("fps")}
                       />
                       <span>{zhHant.orderPaymentMethodFps}</span>
                     </label>
@@ -359,7 +383,7 @@ export function OrderPage() {
                         name="order-payment-method"
                         value="payme"
                         checked={paymentMethod === "payme"}
-                        onChange={() => setPaymentMethod("payme")}
+                        onChange={() => selectPaymentMethod("payme")}
                       />
                       <span>{zhHant.orderPaymentMethodPayme}</span>
                     </label>

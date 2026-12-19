@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { zhHant } from "../locale/zh-Hant.js";
 import { type SfOutlet, outletSearchHaystack } from "../sf-outlet.js";
 
@@ -16,8 +16,10 @@ const fieldInput =
 
 export function SfOutletPicker({ value, onChange }: Props) {
   const [query, setQuery] = useState("");
+  const [searchFocused, setSearchFocused] = useState(false);
   const [catalog, setCatalog] = useState<SfOutlet[] | null>(null);
   const [loadErr, setLoadErr] = useState<string | null>(null);
+  const searchRootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -43,6 +45,32 @@ export function SfOutletPicker({ value, onChange }: Props) {
   const queryReady = trimmedQuery.length >= MIN_QUERY_CHARS;
   const ready = catalog !== null;
   const loading = !ready && !loadErr;
+  const showSearchPanel = searchFocused && trimmedQuery.length > 0;
+
+  useEffect(() => {
+    if (value) setSearchFocused(false);
+  }, [value]);
+
+  useEffect(() => {
+    const syncFocused = () => {
+      const root = searchRootRef.current;
+      setSearchFocused(Boolean(root && root.contains(document.activeElement)));
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      const root = searchRootRef.current;
+      if (!root) return;
+      const target = e.target;
+      setSearchFocused(target instanceof Node && root.contains(target));
+    };
+    document.addEventListener("focusin", syncFocused);
+    document.addEventListener("focusout", syncFocused);
+    document.addEventListener("pointerdown", onPointerDown, true);
+    return () => {
+      document.removeEventListener("focusin", syncFocused);
+      document.removeEventListener("focusout", syncFocused);
+      document.removeEventListener("pointerdown", onPointerDown, true);
+    };
+  }, []);
 
   const matches = useMemo(() => {
     if (!catalog || !queryReady) return [];
@@ -61,7 +89,7 @@ export function SfOutletPicker({ value, onChange }: Props) {
   return (
     <div className="grid max-w-[28rem] gap-3">
       {!value && (
-        <>
+        <div ref={searchRootRef} className="grid gap-3">
           <div className="min-w-0">
             <label className={fieldLabel} htmlFor="sf-outlet-search">
               {zhHant.checkoutSfSearchLabel}
@@ -75,17 +103,26 @@ export function SfOutletPicker({ value, onChange }: Props) {
               autoComplete="off"
               placeholder={zhHant.checkoutSfSearchPlaceholder}
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setSearchFocused(true);
+              }}
+              onFocus={() => setSearchFocused(true)}
               maxLength={120}
               disabled={loading || Boolean(loadErr)}
               aria-busy={loading}
+              aria-expanded={showSearchPanel}
+              aria-controls="sf-outlet-results"
             />
           </div>
 
           {loadErr ? (
             <p className="m-0 text-sm leading-snug text-[var(--err)]">{loadErr}</p>
-          ) : (
-            <div className="box-border flex min-h-[12rem] flex-col">
+          ) : showSearchPanel ? (
+            <div
+              id="sf-outlet-results"
+              className="box-border flex min-h-[12rem] flex-col"
+            >
               {loading ? (
                 <p className="m-0 text-sm leading-snug text-[var(--muted)]">{zhHant.checkoutSfLoading}</p>
               ) : !queryReady ? (
@@ -110,6 +147,7 @@ export function SfOutletPicker({ value, onChange }: Props) {
                           role="option"
                           aria-selected={false}
                           className="w-full cursor-pointer border-none bg-transparent px-3 py-2.5 text-left font-inherit hover:bg-[rgba(245,241,233,0.06)]"
+                          onMouseDown={(e) => e.preventDefault()}
                           onClick={() => onChange(o)}
                         >
                           <span className="block text-[0.8125rem] font-semibold text-[var(--accent)]">
@@ -129,8 +167,8 @@ export function SfOutletPicker({ value, onChange }: Props) {
                 </div>
               )}
             </div>
-          )}
-        </>
+          ) : null}
+        </div>
       )}
 
       {value && (
