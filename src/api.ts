@@ -655,3 +655,19 @@ export async function submitGradingPaymentSubmitted(
   await throwIfNotOk(res);
   return res.json() as Promise<{ submission: GradingPublicSubmission }>;
 }
+
+export async function checkGradingPayment(
+  id: number,
+): Promise<{ submission: GradingPublicSubmission }> {
+  const url = apiPath(
+    `/api/grading/submissions/${encodeURIComponent(String(id))}/payment-check`,
+  );
+  logApi("POST", url);
+  const res = await fetchApi(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: "{}",
+  });
+  await throwIfNotOk(res);
+  return res.json() as Promise<{ submission: GradingPublicSubmission }>;
+}

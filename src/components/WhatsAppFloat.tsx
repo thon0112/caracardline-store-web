@@ -24,6 +24,38 @@ export function buildGradingInquiryWhatsAppUrl(): string {
   return `${WHATSAPP_CHAT_URL}?text=${text}`;
 }
 
+function formatHkdForWhatsApp(amount: number): string {
+  const rounded = Number.isInteger(amount) ? String(amount) : amount.toFixed(2);
+  return `HKD $${rounded}`;
+}
+
+/** Prefills a grading payment check request after auto-match did not confirm. */
+export function buildGradingPaymentCheckWhatsAppUrl(input: {
+  customerName: string;
+  orderLabel: string | null;
+  submissionId: number;
+  amountDue: number | null;
+  paymentMemoLast4: string | null;
+  cardCount: number;
+}): string {
+  const pageUrl = `${SITE_ORIGIN}/grading-status`;
+  const lines = [
+    "你好，我已完成鑑定費轉帳，但系統未能自動核對入數，請幫忙查看以下鑑定單：",
+    `姓名：${input.customerName.trim() || "（未提供）"}`,
+    `批次：${input.orderLabel?.trim() || "未分配"}`,
+    `鑑定單編號：${input.submissionId}`,
+  ];
+  if (input.amountDue != null && input.amountDue > 0) {
+    lines.push(`應付：${formatHkdForWhatsApp(input.amountDue)}`);
+  }
+  if (input.paymentMemoLast4?.trim()) {
+    lines.push(`轉帳備註尾四位：${input.paymentMemoLast4.trim()}`);
+  }
+  lines.push(`卡數：${input.cardCount}`);
+  lines.push(pageUrl);
+  return `${WHATSAPP_CHAT_URL}?text=${encodeURIComponent(lines.join("\n"))}`;
+}
+
 function IconWhatsApp() {
   return (
     <svg

@@ -8,6 +8,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import {
+  checkGradingPayment,
   fetchGradingMe,
   fetchGradingSubmission,
   fetchGradingSubmissions,
@@ -22,7 +23,10 @@ import {
   GradingSubmissionsSkeleton,
   PageLoadingSkeleton,
 } from "../components/PageLoadingSkeleton.js";
-import { buildGradingInquiryWhatsAppUrl } from "../components/WhatsAppFloat.js";
+import {
+  buildGradingInquiryWhatsAppUrl,
+  buildGradingPaymentCheckWhatsAppUrl,
+} from "../components/WhatsAppFloat.js";
 import { useDocumentMeta } from "../document-meta.js";
 import { zhHant } from "../locale/zh-Hant.js";
 import { PAGE_META } from "../page-meta.js";
@@ -138,6 +142,16 @@ function paymentStatusTone(
 function formatHkd(amount: number): string {
   const rounded = Number.isInteger(amount) ? String(amount) : amount.toFixed(2);
   return `HKD $${rounded}`;
+}
+
+const PAYMENT_MATCH_TIMEOUT_MS = 60_000;
+const PAYMENT_MATCH_FIRST_WAIT_MS = 3_000;
+const PAYMENT_MATCH_RETRY_MS = 4_000;
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    window.setTimeout(resolve, ms);
+  });
 }
 
 const GRADING_STATUS_BANNER_URL =
@@ -280,29 +294,55 @@ function GradingStatusBanner({ showDescription }: { showDescription: boolean }) 
 function GradingFeePaymentDialog({
   open,
   submission,
+  customerName,
   onClose,
   onUpdated,
 }: {
   open: boolean;
   submission: GradingPublicSubmission;
+  customerName: string;
   onClose: () => void;
   onUpdated: (next: GradingPublicSubmission) => void;
 }) {
   const { showToast } = useToast();
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
+  const matchAbortRef = useRef(false);
   const [paymentMethod, setPaymentMethod] = useState<"fps" | "payme">("fps");
   const [paymentBusy, setPaymentBusy] = useState(false);
+  const [matching, setMatching] = useState(false);
 
   const amount = submission.amountDue;
   const memo = submission.paymentMemoLast4;
   const awaiting = submission.paymentStatus === "awaiting_confirmation";
+  const busy = paymentBusy || matching;
+  const whatsappUrl = buildGradingPaymentCheckWhatsAppUrl({
+    customerName,
+    orderLabel: submission.orderLabel,
+    submissionId: submission.id,
+    amountDue: submission.amountDue,
+    paymentMemoLast4: submission.paymentMemoLast4,
+    cardCount: submission.expectedCardCount ?? submission.cardCount,
+  });
+
+  useEffect(() => {
+    if (!open) {
+      matchAbortRef.current = true;
+      setMatching(false);
+    }
+  }, [open]);
+
+  useEffect(() => {
+    return () => {
+      matchAbortRef.current = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (!open) return;
     closeRef.current?.focus();
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape" && !paymentBusy) onClose();
+      if (e.key === "Escape" && !busy) onClose();
     }
     window.addEventListener("keydown", onKey);
     const prevOverflow = document.body.style.overflow;
@@ -311,7 +351,7 @@ function GradingFeePaymentDialog({
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
     };
-  }, [open, onClose, paymentBusy]);
+  }, [open, onClose, busy]);
 
   async function copyText(text: string) {
     try {
@@ -319,6 +359,34 @@ function GradingFeePaymentDialog({
       showToast(zhHant.orderRefCopiedToast);
     } catch {
       showToast(zhHant.orderRefCopyFailedToast);
+    }
+  }
+
+  async function runPaymentMatchLoop(submissionId: number) {
+    matchAbortRef.current = false;
+    setMatching(true);
+    const startedAt = Date.now();
+    try {
+      await sleep(PAYMENT_MATCH_FIRST_WAIT_MS);
+      while (!matchAbortRef.current) {
+        try {
+          const { submission: next } = await checkGradingPayment(submissionId);
+          if (matchAbortRef.current) return;
+          onUpdated(next);
+          if (next.paymentStatus === "paid") {
+            showToast(zhHant.gradingStatusPaymentConfirmedToast);
+            onClose();
+            return;
+          }
+        } catch {
+          /* retry until timeout */
+        }
+        if (Date.now() - startedAt >= PAYMENT_MATCH_TIMEOUT_MS) break;
+        const remaining = PAYMENT_MATCH_TIMEOUT_MS - (Date.now() - startedAt);
+        await sleep(Math.min(PAYMENT_MATCH_RETRY_MS, remaining));
+      }
+    } finally {
+      if (!matchAbortRef.current) setMatching(false);
     }
   }
 
@@ -330,13 +398,15 @@ function GradingFeePaymentDialog({
       );
       onUpdated(next);
       showToast(zhHant.gradingStatusPaymentSubmittedToast);
+      setMatching(true);
+      setPaymentBusy(false);
+      await runPaymentMatchLoop(submission.id);
     } catch (err) {
       showToast(
         err instanceof Error
           ? err.message
           : zhHant.gradingStatusPaymentSubmitFailed,
       );
-    } finally {
       setPaymentBusy(false);
     }
   }
@@ -351,7 +421,7 @@ function GradingFeePaymentDialog({
       aria-modal="true"
       aria-labelledby={titleId}
       onClick={() => {
-        if (!paymentBusy) onClose();
+        if (!busy) onClose();
       }}
     >
       <div
@@ -373,7 +443,7 @@ function GradingFeePaymentDialog({
             ref={closeRef}
             type="button"
             className="shrink-0 cursor-pointer rounded-md border border-[var(--border)] px-2 py-0.5 text-sm font-semibold text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50"
-            disabled={paymentBusy}
+            disabled={busy}
             onClick={onClose}
             aria-label={zhHant.gradingStatusPaymentDialogClose}
           >
@@ -481,17 +551,37 @@ function GradingFeePaymentDialog({
               <button
                 type="button"
                 className={`mt-2.5 w-full ${outlineBtn}`}
-                disabled={paymentBusy}
+                disabled={busy}
                 onClick={() => void onPaymentSubmitted()}
               >
-                {paymentBusy
-                  ? zhHant.gradingStatusPaymentSubmitting
+                {busy
+                  ? matching
+                    ? zhHant.gradingStatusPaymentMatching
+                    : zhHant.gradingStatusPaymentSubmitting
                   : zhHant.gradingStatusMarkTransferred}
               </button>
-            ) : (
-              <p className="mb-0 mt-2.5 text-[0.8125rem] leading-snug text-[var(--muted)]">
-                {zhHant.gradingStatusAwaitingConfirmationHint}
+            ) : matching ? (
+              <p
+                className="mb-0 mt-2.5 text-[0.8125rem] leading-snug text-[var(--muted)]"
+                role="status"
+                aria-live="polite"
+              >
+                {zhHant.gradingStatusPaymentMatching}
               </p>
+            ) : (
+              <div className="mt-2.5 flex flex-col gap-2">
+                <p className="mb-0 text-[0.8125rem] leading-snug text-[var(--muted)]">
+                  {zhHant.gradingStatusPaymentMatchTimeoutHint}
+                </p>
+                <a
+                  href={whatsappUrl}
+                  className="inline-flex w-full cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[#25d366] px-3 py-2 text-center text-sm font-semibold text-white no-underline hover:bg-[#25d366]/80"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {zhHant.gradingStatusPaymentCheckWhatsApp}
+                </a>
+              </div>
             )}
           </div>
         </div>
@@ -503,9 +593,11 @@ function GradingFeePaymentDialog({
 
 function SubmissionCard({
   submission: s,
+  customerName,
   onUpdated,
 }: {
   submission: GradingPublicSubmission;
+  customerName: string;
   onUpdated: (next: GradingPublicSubmission) => void;
 }) {
   const [payOpen, setPayOpen] = useState(false);
@@ -602,11 +694,12 @@ function SubmissionCard({
         <GradingFeePaymentDialog
           open={payOpen}
           submission={s}
+          customerName={customerName}
           onClose={() => setPayOpen(false)}
           onUpdated={(next) => {
             onUpdated(next);
-            if (next.paymentStatus === "awaiting_confirmation") {
-              /* keep dialog open so they see the awaiting hint */
+            if (next.paymentStatus === "paid") {
+              setPayOpen(false);
             }
           }}
         />
@@ -943,6 +1036,7 @@ export function GradingStatusPage() {
               <SubmissionCard
                 key={s.id}
                 submission={s}
+                customerName={user.name}
                 onUpdated={onSubmissionUpdated}
               />
             ))}

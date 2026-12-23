@@ -602,10 +602,15 @@ export const zhHant = {
   gradingStatusPaymentDialogClose: "關閉",
   gradingStatusMarkTransferred: "我已完成轉帳",
   gradingStatusPaymentSubmitting: "送出中…",
+  gradingStatusPaymentMatching: "核對入數中…",
   gradingStatusPaymentSubmittedToast: "已記錄，我們會盡快核對入數。",
+  gradingStatusPaymentConfirmedToast: "已確認入數，可查看評分與證書。",
   gradingStatusPaymentSubmitFailed: "無法更新狀態",
   gradingStatusAwaitingConfirmationHint:
     "我們收到通知後會核對銀行入數；核對後即可查看評分與證書。",
+  gradingStatusPaymentMatchTimeoutHint:
+    "暫時未能自動核對入數。請用 WhatsApp 聯絡我們，並附上此鑑定單資料。",
+  gradingStatusPaymentCheckWhatsApp: "WhatsApp 請我們核對入數",
   gradingCardStatusPending: "待鑑定",
   gradingCardStatusGraded: "已評分",
   gradingCardStatusPaid: "已結算",
